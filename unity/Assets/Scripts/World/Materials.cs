@@ -9,8 +9,8 @@ namespace SnowDuck.World
         static Material _snow, _ice, _ground;
         static readonly System.Collections.Generic.Dictionary<string, Material> Cache = new();
 
-        public static Material Snow => _snow ??= MakeSnow("#FFFFFF");
-        public static Material Ground => _ground ??= MakeSnow("#EEF5FD");
+        public static Material Snow => _snow ??= MakeSnow("#E8F0F8");
+        public static Material Ground => _ground ??= MakeSnow("#D9E6F2");
 
         public static Material Ice
         {
