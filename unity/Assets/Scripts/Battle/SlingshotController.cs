@@ -132,6 +132,7 @@ namespace SnowDuck.Battle
             var point = collision.contacts[0].point;
             Effects.SnowBurst(point, 70);
             Effects.Sparkle(point, 26);
+            Effects.StarBurst(point, 20);
             StartCoroutine(HitStop());
             if (TargetCastle != null)
             {
