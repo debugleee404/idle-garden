@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snow Duck Castle — Main Screen UI Mockup</title>
+  <style>
+    /*
+     * Strict UI Guideline Palette (3 colors only):
+     * - White:  #FFFFFF
+     * - Navy:   #1C2138
+     * - Accent: #5B7DB1
+     *
+     * Typography (2 sizes, 2 weights only):
+     * - Title: 18px (Unity 1080x1920 -> 44px)
+     * - Body:  14px (Unity 1080x1920 -> 32px)
+     * - Weight: 700 (Bold), 400 (Regular)
+     *
+     * Spacing: multiples of 24px only (24, 48, 72)
+     */
+    :root {
+      --ui-white: #FFFFFF;
+      --ui-white-soft: rgba(255, 255, 255, 0.92);
+      --ui-navy: #1C2138;
+      --ui-navy-hairline: rgba(28, 33, 56, 0.12);
+      --ui-accent: #5B7DB1;
+      --font-sans: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #E8EEF5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: var(--font-sans);
+      color: var(--ui-navy);
+    }
+
+    /* 9:16 Mobile Canvas (432x768 = exact 24px grid, 0.4x of Unity 1080x1920) */
+    .phone {
+      position: relative;
+      width: 432px;
+      height: 768px;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #D9EBFA;
+      border: 1px solid var(--ui-navy-hairline);
+      user-select: none;
+    }
+
+    /* Full-bleed 3D Castle Scene (The Protagonist) */
+    .scene-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transition: background 280ms ease;
+    }
+
+    .scene-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Theme change sparkle burst */
+    .sparkle-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      opacity: 0;
+      transform: scale(0.4);
+    }
+
+    .sparkle.burst {
+      animation: sparklePop 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes sparklePop {
+      0%   { opacity: 0; transform: scale(0.3) rotate(0deg); }
+      35%  { opacity: 1; transform: scale(1.15) rotate(24deg); }
+      100% { opacity: 0; transform: scale(0.5) translateY(-18px) rotate(45deg); }
+    }
+
+    /* Gentle falling snow in 3D world */
+    .snow-dot {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--ui-white);
+      pointer-events: none;
+      animation: snowDrift linear infinite;
+    }
+
+    @keyframes snowDrift {
+      0%   { transform: translateY(-24px) translateX(0); opacity: 0; }
+      15%  { opacity: 0.75; }
+      85%  { opacity: 0.75; }
+      100% { transform: translateY(792px) translateX(16px); opacity: 0; }
+    }
+
+    /* =====================================================
+     * 1. TOP STATUS LINE (Single horizontal line, no card)
+     * ===================================================== */
+    .top-status {
+      position: absolute;
+      top: 24px;
+      left: 24px;
+      right: 24px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 10;
+    }
+
+    .status-left,
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nation-group,
+    .metric {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .text-title {
+      font-size: 18px;
+      line-height: 24px;
+      font-weight: 700;
+      color: var(--ui-navy);
+      letter-spacing: -0.02em;
+    }
+
+    .text-body-bold {
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 700;
+      color: var(--ui-navy);
+    }
+
+    .text-body {
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 400;
+      color: var(--ui-navy);
+    }
+
+    /* Contrast readability on dark aurora sky: keep top text legible via clean light pill only when needed?
+       Guideline: no cards! So we switch text color cleanly to white on night sky (aurora) only. */
+    .phone.is-night .top-status .text-title,
+    .phone.is-night .top-status .text-body,
+    .phone.is-night .top-status .text-body-bold {
+      color: var(--ui-white);
+    }
+    .phone.is-night .top-status svg {
+      stroke: var(--ui-white);
+      fill: none;
+    }
+    .phone.is-night .top-status .emblem-dot {
+      fill: var(--ui-white);
+    }
+
+    /* =====================================================
+     * 2. BOTTOM ACTION BAR (Unified flat white dock, no shadow)
+     * ===================================================== */
+    .bottom-bar {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 24px;
+      background: var(--ui-white-soft);
+      border: 1px solid var(--ui-navy-hairline);
+      border-radius: 24px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      z-index: 10;
+    }
+
+    /* Row A: Castle Theme Switcher */
+    .theme-switcher {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 48px;
+    }
+
+    .theme-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .theme-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theme-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ui-navy-hairline);
+      transition: background 180ms ease, transform 180ms ease;
+    }
+
+    .theme-dot.active {
+      background: var(--ui-accent);
+      transform: scale(1.3);
+    }
+
+    .arrow-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      border: none;
+      background: var(--ui-accent);
+      color: var(--ui-white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--ui-navy-hairline);
+      width: 100%;
+    }
+
+    /* Row B: Core Action Buttons */
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .action-btn {
+      flex: 1;
+      height: 48px;
+      border-radius: 16px;
+      border: 1px solid var(--ui-navy-hairline);
+      background: var(--ui-white);
+      color: var(--ui-navy);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .action-btn.primary {
+      background: var(--ui-accent);
+      border-color: var(--ui-accent);
+      color: var(--ui-white);
+    }
+
+    /* Tactile Press Scale Animation (paired with haptic vibration) */
+    .tactile:active,
+    .tactile.pressed {
+      transform: scale(0.93);
+    }
+  </style>
+</head>
+<body>
+  <main class="phone" id="phone">
+    <!-- 3D Low-Poly Clay Castle Scene (Hero) -->
+    <div class="scene-layer" id="sceneLayer">
+      <svg class="scene-svg" viewBox="0 0 432 768" preserveAspectRatio="xMidYMid slice" aria-label="3D Snow Duck Castle Scene">
+        <!-- Sky -->
+        <rect id="skyRect" x="0" y="0" width="432" height="768" fill="#D9EBFA" />
+        <!-- Soft sun / moon disc -->
+        <circle id="celestial" cx="336" cy="144" r="30" fill="#FFFFFF" opacity="0.85" />
+        <!-- Distant snow hills (clay low-poly silhouette) -->
+        <path id="hillFar" d="M0 444 Q112 372 228 424 T432 412 L432 768 L0 768 Z" fill="#EDF5FC" />
+        <path id="hillNear" d="M0 516 Q180 462 312 500 T432 486 L432 768 L0 768 Z" fill="#F7FBFF" />
+
+        <!-- Castle Ground Plinth -->
+        <ellipse cx="216" cy="524" rx="156" ry="30" fill="#FFFFFF" />
+        <ellipse cx="216" cy="526" rx="134" ry="20" fill="#1C2138" opacity="0.06" />
+
+        <!-- Left Tower -->
+        <rect id="towerLeft" x="78" y="294" width="60" height="224" rx="10" fill="#D6E7F6" />
+        <polygon id="roofLeft" points="72,298 108,242 144,298" fill="#5B7DB1" />
+        <rect id="ledgeLeft" x="74" y="294" width="68" height="14" rx="7" fill="#F4F9FF" />
+
+        <!-- Right Tower -->
+        <rect id="towerRight" x="294" y="294" width="60" height="224" rx="10" fill="#D6E7F6" />
+        <polygon id="roofRight" points="288,298 324,242 360,298" fill="#5B7DB1" />
+        <rect id="ledgeRight" x="290" y="294" width="68" height="14" rx="7" fill="#F4F9FF" />
+
+        <!-- Center Keep Wall -->
+        <rect id="mainWall" x="128" y="348" width="176" height="170" rx="12" fill="#E4F0FB" />
+        <rect id="mainLedge" x="122" y="342" width="188" height="16" rx="8" fill="#F4F9FF" />
+        <!-- Battlements -->
+        <rect id="merlon1" x="136" y="324" width="28" height="22" rx="6" fill="#E4F0FB" />
+        <rect id="merlon2" x="180" y="324" width="28" height="22" rx="6" fill="#E4F0FB" />
+        <rect id="merlon3" x="224" y="324" width="28" height="22" rx="6" fill="#E4F0FB" />
+        <rect id="merlon4" x="268" y="324" width="28" height="22" rx="6" fill="#E4F0FB" />
+        <!-- Arched Gate -->
+        <path d="M188 518 V446 A28 28 0 0 1 244 446 V518 Z" fill="#1C2138" opacity="0.16" />
+
+        <!-- Low-poly Clay Snow Ducks perched on Castle Ledge & Yard -->
+        <!-- Duck 1 (Top Ledge Left) -->
+        <g transform="translate(154, 294)">
+          <ellipse cx="22" cy="40" rx="16" ry="5" fill="#1C2138" opacity="0.08" />
+          <ellipse cx="22" cy="30" rx="17" ry="13" fill="#FFFFFF" />
+          <circle cx="22" cy="14" r="12" fill="#FFFFFF" />
+          <circle cx="18" cy="13" r="1.8" fill="#1C2138" />
+          <circle cx="26" cy="13" r="1.8" fill="#1C2138" />
+          <ellipse cx="22" cy="17" rx="4.5" ry="2.5" fill="#F5A623" />
+          <rect x="11" y="22" width="22" height="5" rx="2.5" fill="#5B7DB1" />
+        </g>
+
+        <!-- Duck 2 (Top Ledge Right) -->
+        <g transform="translate(234, 294)">
+          <ellipse cx="22" cy="40" rx="16" ry="5" fill="#1C2138" opacity="0.08" />
+          <ellipse cx="22" cy="30" rx="17" ry="13" fill="#FFFFFF" />
+          <circle cx="22" cy="14" r="12" fill="#FFFFFF" />
+          <circle cx="18" cy="13" r="1.8" fill="#1C2138" />
+          <circle cx="26" cy="13" r="1.8" fill="#1C2138" />
+          <ellipse cx="22" cy="17" rx="4.5" ry="2.5" fill="#F5A623" />
+          <rect x="11" y="22" width="22" height="5" rx="2.5" fill="#5B7DB1" />
+        </g>
+
+        <!-- Duck 3 (Hero Foreground Snow Duck) -->
+        <g transform="translate(186, 464)">
+          <ellipse cx="30" cy="56" rx="24" ry="7" fill="#1C2138" opacity="0.10" />
+          <ellipse cx="30" cy="42" rx="24" ry="18" fill="#FFFFFF" />
+          <circle cx="30" cy="20" r="16" fill="#FFFFFF" />
+          <circle cx="24" cy="19" r="2.2" fill="#1C2138" />
+          <circle cx="36" cy="19" r="2.2" fill="#1C2138" />
+          <ellipse cx="30" cy="24" rx="6" ry="3.2" fill="#F5A623" />
+          <rect x="16" y="31" width="28" height="6" rx="3" fill="#5B7DB1" />
+        </g>
+      </svg>
+
+      <!-- Snowfall particles -->
+      <div class="snow-dot" style="left:12%; width:5px; height:5px; animation-duration:9s; animation-delay:0s;"></div>
+      <div class="snow-dot" style="left:31%; width:4px; height:4px; animation-duration:11s; animation-delay:2s;"></div>
+      <div class="snow-dot" style="left:54%; width:6px; height:6px; animation-duration:8s; animation-delay:1s;"></div>
+      <div class="snow-dot" style="left:76%; width:4px; height:4px; animation-duration:10s; animation-delay:3s;"></div>
+      <div class="snow-dot" style="left:89%; width:5px; height:5px; animation-duration:12s; animation-delay:4s;"></div>
+
+      <!-- Sparkle Burst on Theme Switch -->
+      <div class="sparkle-layer" id="sparkleLayer"></div>
+    </div>
+
+    <!-- 1. TOP STATUS LINE (One single horizontal row, zero cards, zero emoji) -->
+    <header class="top-status">
+      <div class="status-left">
+        <div class="nation-group">
+          <!-- Vector Nation Emblem -->
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="10" cy="10" r="8" stroke="#1C2138" stroke-width="2" />
+            <circle class="emblem-dot" cx="10" cy="10" r="3" fill="#5B7DB1" />
+          </svg>
+          <span class="text-title">오리국</span>
+        </div>
+        <span class="text-body">건설 기간</span>
+      </div>
+
+      <div class="status-right">
+        <!-- Snowflake Currency -->
+        <div class="metric" aria-label="눈송이">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#1C2138" stroke-width="1.8" stroke-linecap="round">
+            <line x1="10" y1="2" x2="10" y2="18" />
+            <line x1="3" y1="6" x2="17" y2="14" />
+            <line x1="17" y1="6" x2="3" y2="14" />
+          </svg>
+          <span class="text-body-bold">120</span>
+        </div>
+        <!-- Castle Durability / Power -->
+        <div class="metric" aria-label="성 전투력">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#1C2138" stroke-width="1.8" stroke-linejoin="round">
+            <path d="M4 17V7h3v2h2V7h2v2h2V7h3v10H4Z" />
+          </svg>
+          <span class="text-body-bold">480</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. BOTTOM ACTION BAR (Theme Switcher + Primary Actions) -->
+    <section class="bottom-bar" aria-label="하단 액션 바">
+      <!-- Castle Exterior Theme Switcher -->
+      <div class="theme-switcher">
+        <button class="arrow-btn tactile" id="prevTheme" type="button" aria-label="이전 성 테마">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="12 4 6 10 12 16" />
+          </svg>
+        </button>
+
+        <div class="theme-center">
+          <span class="text-title" id="themeName">눈 성벽</span>
+          <div class="theme-dots" id="themeDots" aria-hidden="true"></div>
+        </div>
+
+        <button class="arrow-btn tactile" id="nextTheme" type="button" aria-label="다음 성 테마">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="8 4 14 10 8 16" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Core Actions (1 Accent CTA + 2 Clean White Actions) -->
+      <div class="action-row">
+        <button class="action-btn primary tactile" type="button">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round">
+            <line x1="10" y1="4" x2="10" y2="16" />
+            <line x1="4" y1="10" x2="16" y2="10" />
+          </svg>
+          <span>제작</span>
+        </button>
+        <button class="action-btn tactile" type="button">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#1C2138" stroke-width="2" stroke-linejoin="round">
+            <path d="M10 3C10 3 5 9.2 5 12.5A5 5 0 0 0 15 12.5C15 9.2 10 3 10 3Z" />
+          </svg>
+          <span>물 뿌리기</span>
+        </button>
+        <button class="action-btn tactile" type="button">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#1C2138" stroke-width="2">
+            <circle cx="10" cy="10" r="6" />
+          </svg>
+          <span>눈싸움</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Exact 5 themes synced with unity/Assets/Scripts/World/CastleThemes.cs
+    const THEMES = [
+      { id: "classic", name: "눈 성벽",    wall: "#E4F0FB", tower: "#D6E7F6", ledge: "#F4F9FF", roof: "#5B7DB1", sky: "#D9EBFA", hillFar: "#EDF5FC", hillNear: "#F7FBFF", night: false },
+      { id: "ice",     name: "얼음 요새",  wall: "#BFE6FF", tower: "#9FD4F7", ledge: "#EAF7FF", roof: "#2F86C1", sky: "#CBE8FC", hillFar: "#E2F2FD", hillNear: "#F2FAFF", night: false },
+      { id: "cabin",   name: "통나무 산장", wall: "#D9B98F", tower: "#C4A075", ledge: "#EFE0C8", roof: "#8A5A33", sky: "#E7EFF7", hillFar: "#F2F5F8", hillNear: "#FAFBFD", night: false },
+      { id: "aurora",  name: "오로라 성",  wall: "#3A4A63", tower: "#2C3A50", ledge: "#54677F", roof: "#7FE3C3", sky: "#23304A", hillFar: "#2F415E", hillNear: "#DCE8F4", night: true },
+      { id: "sakura",  name: "벚꽃 성",    wall: "#FBE4EC", tower: "#F6CFDD", ledge: "#FFF3F7", roof: "#E58BB1", sky: "#F7EAF0", hillFar: "#FDF3F7", hillNear: "#FFF9FB", night: false },
+    ];
+
+    let themeIndex = 0;
+
+    const phone = document.getElementById("phone");
+    const themeName = document.getElementById("themeName");
+    const themeDots = document.getElementById("themeDots");
+    const sparkleLayer = document.getElementById("sparkleLayer");
+
+    function triggerHapticAndScale(btn) {
+      if (navigator.vibrate) navigator.vibrate(12);
+      btn.classList.add("pressed");
+      setTimeout(() => btn.classList.remove("pressed"), 110);
+    }
+
+    function playSparkles() {
+      sparkleLayer.innerHTML = "";
+      const coords = [
+        [108, 256], [324, 256], [164, 326], [268, 326], [216, 290], [140, 420], [292, 420]
+      ];
+      coords.forEach(([x, y], i) => {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        el.setAttribute("viewBox", "0 0 16 16");
+        el.classList.add("sparkle", "burst");
+        el.style.left = x + "px";
+        el.style.top = y + "px";
+        el.style.animationDelay = (i * 35) + "ms";
+        el.innerHTML = '<path d="M8 0 L9.8 6.2 L16 8 L9.8 9.8 L8 16 L6.2 9.8 L0 8 L6.2 6.2 Z" fill="#FFFFFF" />';
+        sparkleLayer.appendChild(el);
+      });
+    }
+
+    function renderTheme(withEffect) {
+      const t = THEMES[themeIndex];
+      themeName.textContent = t.name;
+      phone.classList.toggle("is-night", t.night);
+
+      document.getElementById("skyRect").setAttribute("fill", t.sky);
+      document.getElementById("hillFar").setAttribute("fill", t.hillFar);
+      document.getElementById("hillNear").setAttribute("fill", t.hillNear);
+      document.getElementById("mainWall").setAttribute("fill", t.wall);
+      document.getElementById("towerLeft").setAttribute("fill", t.tower);
+      document.getElementById("towerRight").setAttribute("fill", t.tower);
+      document.getElementById("ledgeLeft").setAttribute("fill", t.ledge);
+      document.getElementById("ledgeRight").setAttribute("fill", t.ledge);
+      document.getElementById("mainLedge").setAttribute("fill", t.ledge);
+      document.getElementById("roofLeft").setAttribute("fill", t.roof);
+      document.getElementById("roofRight").setAttribute("fill", t.roof);
+      ["merlon1", "merlon2", "merlon3", "merlon4"].forEach((id) => {
+        document.getElementById(id).setAttribute("fill", t.wall);
+      });
+
+      themeDots.innerHTML = THEMES.map((_, i) =>
+        `<span class="theme-dot ${i === themeIndex ? "active" : ""}"></span>`
+      ).join("");
+
+      if (withEffect) playSparkles();
+    }
+
+    document.getElementById("prevTheme").addEventListener("click", (e) => {
+      triggerHapticAndScale(e.currentTarget);
+      themeIndex = (themeIndex - 1 + THEMES.length) % THEMES.length;
+      renderTheme(true);
+    });
+
+    document.getElementById("nextTheme").addEventListener("click", (e) => {
+      triggerHapticAndScale(e.currentTarget);
+      themeIndex = (themeIndex + 1) % THEMES.length;
+      renderTheme(true);
+    });
+
+    document.querySelectorAll(".action-btn").forEach((btn) => {
+      btn.addEventListener("click", () => triggerHapticAndScale(btn));
+    });
+
+    renderTheme(false);
+  </script>
+</body>
+</html>
