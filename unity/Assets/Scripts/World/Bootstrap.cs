@@ -1,0 +1,79 @@
+using System.Collections;
+using UnityEngine;
+using SnowDuck.Core;
+
+namespace SnowDuck.World
+{
+    // Single entry point: attach to an empty GameObject in an empty scene.
+    // Everything (camera, light, ground, castle, characters, snowfall)
+    // is built from code, so Muse can change the whole game via scripts.
+    public class Bootstrap : MonoBehaviour
+    {
+        public NationId MyNation = NationId.Duck;
+
+        void Start()
+        {
+            BuildCameraAndLight();
+            BuildGround();
+            var castle = CastleBuilder.Build(MyNation, new Vector3(0, 0, 0));
+            StartCoroutine(DemoStacking(castle));
+            Snowfall.Create();
+        }
+
+        void BuildCameraAndLight()
+        {
+            var camGo = new GameObject("Main Camera");
+            var cam = camGo.AddComponent<Camera>();
+            cam.tag = "MainCamera";
+            camGo.transform.position = new Vector3(0, 7.5f, -13f);
+            camGo.transform.LookAt(new Vector3(0, 1.6f, 0));
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.68f, 0.84f, 0.96f);
+
+            var sun = new GameObject("Sun").AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.intensity = 1.6f;
+            sun.color = new Color(1f, 0.96f, 0.88f);
+            sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(48f, -32f, 0);
+
+            RenderSettings.ambientLight = new Color(0.72f, 0.8f, 0.92f);
+            RenderSettings.fog = true;
+            RenderSettings.fogColor = new Color(0.85f, 0.92f, 0.99f);
+            RenderSettings.fogDensity = 0.008f;
+        }
+
+        void BuildGround()
+        {
+            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.transform.localScale = new Vector3(6, 1, 6);
+            ground.GetComponent<Renderer>().material = Materials.Ground;
+            // distant hills
+            for (int i = 0; i < 5; i++)
+            {
+                var hill = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                hill.transform.position = new Vector3(-18 + i * 9, -2.4f, 14 + (i % 2) * 4);
+                hill.transform.localScale = new Vector3(11, 5.5f, 7);
+                hill.GetComponent<Renderer>().material = Materials.Color("#DCEBF8", 0.3f);
+                Destroy(hill.GetComponent<Collider>());
+            }
+        }
+
+        IEnumerator DemoStacking(Castle castle)
+        {
+            var molds = new[] { MoldId.Duck, MoldId.Rabbit, MoldId.Cat, MoldId.Bear, MoldId.Penguin, MoldId.Snowman };
+            int idx = 0;
+            foreach (var mold in molds)
+            {
+                int col = idx % GameData.CastleCols;
+                int row = idx / GameData.CastleCols;
+                yield return castle.StackDuck(mold, MyNation, col, row);
+                yield return new WaitForSeconds(0.35f);
+                idx++;
+            }
+            yield return new WaitForSeconds(0.6f);
+            yield return castle.SprayWater(0, 0);
+            yield return castle.SprayWater(1, 0);
+        }
+    }
+}
