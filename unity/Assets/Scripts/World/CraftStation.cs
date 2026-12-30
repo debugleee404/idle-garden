@@ -88,6 +88,7 @@ namespace SnowDuck.World
             Effects.SnowBurst(start, 36);
             Effects.Sparkle(start + Vector3.up * 0.4f, 18);
             SoundBank.Play("pop");
+            Effects.StarBurst(start + Vector3.up * 0.5f, 16);
 
             t = 0f;
             while (t < 1f)
