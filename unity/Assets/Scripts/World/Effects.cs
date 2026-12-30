@@ -31,6 +31,46 @@ namespace SnowDuck.World
             Object.Destroy(ps.gameObject, 1.8f);
         }
 
+        static Material _starMaterial;
+        public static void StarBurst(Vector3 pos, int count = 18)
+        {
+            if (_starMaterial == null)
+            {
+                int size = 64;
+                var tex = new Texture2D(size, size);
+                var center = new Vector2(size / 2f, size / 2f);
+                for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    var d = new Vector2(x, y) - center;
+                    float angle = Mathf.Atan2(d.y, d.x);
+                    float radius = size * 0.42f * (0.45f + 0.55f * Mathf.Pow(Mathf.Abs(Mathf.Cos(angle * 2.5f)), 0.7f));
+                    float a = d.magnitude <= radius ? 1f : 0f;
+                    tex.SetPixel(x, y, new Color(1, 1, 1, a));
+                }
+                tex.Apply();
+                var shader = Shader.Find("Universal Render Pipeline/Particles/Unlit")
+                             ?? Shader.Find("Particles/Standard Unlit");
+                _starMaterial = new Material(shader);
+                _starMaterial.mainTexture = tex;
+                _starMaterial.SetColor("_BaseColor", new Color(1f, 0.85f, 0.35f));
+            }
+            var ps = MakeSystem(pos, "#FFD95E", 0.22f, 0.85f);
+            ps.GetComponent<ParticleSystemRenderer>().material = _starMaterial;
+            var main = ps.main;
+            main.startSpeed = 3.4f;
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f);
+            main.gravityModifier = 0.55f;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = 0.15f;
+            var rot = ps.rotationOverLifetime;
+            rot.enabled = true;
+            rot.z = new ParticleSystem.MinMaxCurve(-4f, 4f);
+            ps.Emit(count);
+            Object.Destroy(ps.gameObject, 1.6f);
+        }
+
         static void Burst(Vector3 pos, int count, string hex, float speed, float life, float size, bool gravity)
         {
             var ps = MakeSystem(pos, hex, size, life);
