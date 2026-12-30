@@ -100,6 +100,7 @@ namespace SnowDuck.Battle
         {
             if (_loadedBall == null) return;
             SnowballsLeft--;
+            SoundBank.Play("throw");
             var ball = _loadedBall;
             _loadedBall = null;
             var rb = ball.AddComponent<Rigidbody>();
@@ -137,6 +138,7 @@ namespace SnowDuck.Battle
                 int gained = TargetCastle.RegisterHit(point);
                 if (gained > 0)
                 {
+                    SoundBank.Play(gained >= 10 ? "hit" : "crack");
                     SnowDuck.UI.GameUI.AddScore(gained);
                     SnowDuck.UI.DamageHud.Damage(true, gained, point);
                 }
