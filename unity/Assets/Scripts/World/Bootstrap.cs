@@ -32,11 +32,17 @@ namespace SnowDuck.World
             sling.LaunchPoint = launch.transform;
             sling.TargetCastle = enemy;
 
+            GameUI.BattleRequested = () =>
+            {
+                var orbit = FindFirstObjectByType<CameraOrbit>();
+                if (orbit != null) { orbit.Target = new Vector3(0, 1.9f, 10f); }
+            };
             var station = CraftStation.Build(new Vector3(-7.6f, 0, -2.5f));
+            GameUI.CraftRequested = () => StartCoroutine(station.Craft(MoldId.Duck, MyNation, 2.2f, null));
             StartCoroutine(CraftDemo(station));
 
             var ui = new GameObject("GameUI").AddComponent<GameUI>();
-            ui.Init(castle, $"{GameData.Nations[MyNation].Name} · 건설 기간");
+            ui.Init(castle, GameData.Nations[MyNation].Name);
         }
 
         void BuildCameraAndLight()
