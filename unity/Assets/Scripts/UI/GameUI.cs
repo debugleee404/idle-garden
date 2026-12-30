@@ -20,6 +20,8 @@ namespace SnowDuck.UI
         Text _scoreLabel;
         Image[] _dots;
         static GameUI _instance;
+        public static System.Action BattleRequested;
+        public static System.Action CraftRequested;
         int _score;
 
         public static void AddScore(int gained)
@@ -59,8 +61,8 @@ namespace SnowDuck.UI
                 new Vector2(1, 1), new Vector2(-48, -72), new Vector2(280, 72), TextAnchor.MiddleRight);
 
             // circular action buttons, right side stacked
-            MakeCircleButton(canvasGo.transform, "전투", new Vector2(-48 - 80, 496 + 80));
-            MakeCircleButton(canvasGo.transform, "제작", new Vector2(-48 - 80, 288 + 80));
+            MakeCircleButton(canvasGo.transform, "전투", new Vector2(-48 - 80, 496 + 80), () => BattleRequested?.Invoke());
+            MakeCircleButton(canvasGo.transform, "제작", new Vector2(-48 - 80, 288 + 80), () => CraftRequested?.Invoke());
 
             // bottom theme bar
             var bar = new GameObject("ThemeBar");
@@ -125,14 +127,16 @@ namespace SnowDuck.UI
             return label;
         }
 
-        void MakeCircleButton(Transform parent, string text, Vector2 pos)
+        void MakeCircleButton(Transform parent, string text, Vector2 pos, UnityEngine.Events.UnityAction onClick)
         {
             var go = new GameObject(text + "Button");
             go.transform.SetParent(parent, false);
             var img = go.AddComponent<Image>();
+            img.sprite = CircleSprite();
             img.color = Accent;
             var button = go.AddComponent<Button>();
             button.targetGraphic = img;
+            button.onClick.AddListener(onClick);
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = rt.anchorMax = new Vector2(1, 0);
             rt.pivot = new Vector2(0.5f, 0.5f);
@@ -142,11 +146,29 @@ namespace SnowDuck.UI
                 new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(160, 64), TextAnchor.MiddleCenter);
         }
 
+        static Sprite _circle;
+        static Sprite CircleSprite()
+        {
+            if (_circle != null) return _circle;
+            int size = 128;
+            var tex = new Texture2D(size, size);
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float d = Vector2.Distance(new Vector2(x, y), new Vector2(size / 2f, size / 2f)) / (size / 2f);
+                tex.SetPixel(x, y, d <= 0.96f ? Color.white : new Color(1, 1, 1, Mathf.Clamp01((1f - d) / 0.04f)));
+            }
+            tex.Apply();
+            _circle = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+            return _circle;
+        }
+
         void MakeArrowButton(Transform parent, string text, Vector2 pos, UnityEngine.Events.UnityAction onClick)
         {
             var go = new GameObject("Arrow");
             go.transform.SetParent(parent, false);
             var img = go.AddComponent<Image>();
+            img.sprite = CircleSprite();
             img.color = Accent;
             var button = go.AddComponent<Button>();
             button.targetGraphic = img;
