@@ -33,7 +33,7 @@ namespace SnowDuck.World
         readonly int[,] _ice = new int[GameData.CastleCols, GameData.CastleRows];
 
         public Vector3 SlotPosition(int col, int row) =>
-            transform.position + new Vector3(-3.75f + col * 1.5f, 1.15f + row * 1.35f, 0);
+            transform.position + new Vector3(-3.75f + col * 1.5f, 1.15f + row * 1.35f, -0.55f);
 
         // Duck drops from above, lands with squash and snow burst.
         public IEnumerator StackDuck(MoldId mold, NationId nation, int col, int row)
@@ -133,7 +133,7 @@ namespace SnowDuck.World
             }
             // ledges ducks stand on
             for (int row = 0; row < GameData.CastleRows; row++)
-                castle.RegisterThemed(Box(root, new Vector3(0, 0.98f + row * 1.35f, -0.15f), new Vector3(9.6f, 0.16f, 1.5f),
+                castle.RegisterThemed(Box(root, new Vector3(0, 0.98f + row * 1.35f, -0.45f), new Vector3(9.6f, 0.16f, 1.1f),
                     Materials.Color(theme.Ledge, 0.35f)), "ledge");
             return castle;
         }
