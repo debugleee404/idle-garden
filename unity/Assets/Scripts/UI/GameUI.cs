@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 using SnowDuck.World;
 
 namespace SnowDuck.UI
@@ -27,6 +28,13 @@ namespace SnowDuck.UI
             // portrait phones match width, landscape/desktop match height: never clip
             scaler.matchWidthOrHeight = Camera.main != null && Camera.main.aspect > 1f ? 1f : 0f;
             canvasGo.AddComponent<GraphicRaycaster>();
+            // Without an EventSystem, buttons never receive clicks.
+            if (FindFirstObjectByType<EventSystem>() == null)
+            {
+                var es = new GameObject("EventSystem");
+                es.AddComponent<EventSystem>();
+                es.AddComponent<StandaloneInputModule>();
+            }
 
             _statusLabel = MakeText(canvasGo.transform, status, 40, FontStyle.Bold,
                 new Color(0.11f, 0.13f, 0.22f), new Vector2(0, 1), new Vector2(48, -64), TextAnchor.UpperLeft);
