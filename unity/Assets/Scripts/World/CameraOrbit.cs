@@ -6,9 +6,9 @@ namespace SnowDuck.World
     // Left drag stays free for slingshot aiming.
     public class CameraOrbit : MonoBehaviour
     {
-        public Vector3 Target = new Vector3(0, 1.9f, 2f);
-        public float Distance = 12.5f;
-        float _yaw, _pitch = 18f;
+        public Vector3 Target = new Vector3(0, 1.9f, 6f);
+        public float Distance = 17f;
+        float _yaw = 24f, _pitch = 16f;
 
         void Start() => Apply();
 
