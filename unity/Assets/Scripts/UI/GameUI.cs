@@ -78,6 +78,8 @@ namespace SnowDuck.UI
             _themeLabel = MakeLabel(bar.transform, CastleThemes.All[0].Name, 44, FontStyle.Bold, Navy,
                 new Vector2(0.5f, 0.5f), new Vector2(0, 22), new Vector2(520, 72), TextAnchor.MiddleCenter);
 
+            new GameObject("DamageHud").AddComponent<DamageHud>().Init(canvas);
+
             _dots = new Image[CastleThemes.All.Count];
             for (int i = 0; i < _dots.Length; i++)
             {
