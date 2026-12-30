@@ -59,7 +59,7 @@ namespace SnowDuck.World
 
             RenderSettings.ambientLight = new Color(0.55f, 0.63f, 0.78f);
             RenderSettings.fog = true;
-            RenderSettings.fogColor = new Color(0.85f, 0.92f, 0.99f);
+            RenderSettings.fogColor = new Color(0.68f, 0.8f, 0.94f);
             RenderSettings.fogDensity = 0.008f;
             BuildPostProcessing(camGo);
         }
