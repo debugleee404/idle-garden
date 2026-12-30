@@ -40,3 +40,29 @@ C# 코드는 수정하지 않는다. 산출물만 커밋한다.
 ## 완료 후
 - ui/antigravity 브랜치에 커밋하고 푸시
 - Lee가 Muse에게 알려주면 Muse가 Unity 코드로 옮긴다
+
+## Unity CLI 연동 (2026-12-30 추가)
+공식 문서: docs.unity.com/en-us/unity-cli/replace-mcp-server-unity-cli
+에디터 내장 MCP 서버는 폐기됐고 Unity CLI가 대체한다.
+
+### Lee가 한 번만 할 일 (PC에서)
+1. Unity CLI 설치 (공식 문서 안내대로)
+2. 프로젝트 폴더에서 `unity pipeline install`
+3. `unity mcp configure --list`로 연결 상태 확인
+4. 필요하면 `unity skill install <agent-name>`으로 에이전트 스킬 설치
+
+### Antigravity가 할 일
+- 셸 명령 실행이 가능하므로 MCP보다 `unity command` / `unity eval` 우선
+  (더 빠르고 토큰 절약)
+- Play 화면 스크린샷 촬영과 아트 검수 자동화
+- 헤드리스 빌드와 테스트 실행으로 컴파일 오류 사전 확인
+- 씬 오브젝트 상태 조회 (Hierarchy, 카메라 위치 등)
+
+### Muse 역할 (변화 없음)
+- 모든 C# 코드와 셰이더 작성, GitHub 푸시
+- Antigravity 검수 결과를 받아 수정
+
+### 기대 효과
+- Lee가 스크린샷을 찍어 보내지 않아도 검수 루프가 돈다
+- 컴파일 오류를 Lee가 Play하기 전에 잡는다
+- 빌드 테스트 자동화로 유통 준비가 빨라진다
