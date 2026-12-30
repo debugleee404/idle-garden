@@ -24,6 +24,8 @@ namespace SnowDuck.World
             Snowfall.Create();
             // enemy castle + slingshot aiming demo
             var enemy = CastleBuilder.Build(NationId.Penguin, new Vector3(0, 0, 22f));
+            enemy.transform.rotation = Quaternion.Euler(0, 180f, 0);
+            StartCoroutine(StackEnemy(enemy));
             var launch = new GameObject("LaunchPoint");
             launch.transform.position = new Vector3(0, 1.6f, -5.5f);
             var sling = new GameObject("Slingshot").AddComponent<SlingshotController>();
@@ -98,6 +100,19 @@ namespace SnowDuck.World
                 hill.GetComponent<Renderer>().material = Materials.Color("#DCEBF8", 0.3f);
                 Destroy(hill.GetComponent<Collider>());
             }
+        }
+
+        IEnumerator StackEnemy(Castle enemy)
+        {
+            var molds = new[] { MoldId.Penguin, MoldId.Duck, MoldId.Cat, MoldId.Bear, MoldId.Rabbit, MoldId.Penguin,
+                                MoldId.Duck, MoldId.Snowman, MoldId.Cat, MoldId.Penguin, MoldId.Bear, MoldId.Duck };
+            for (int i = 0; i < molds.Length; i++)
+            {
+                yield return enemy.StackDuck(molds[i], NationId.Penguin, i % GameData.CastleCols, i / GameData.CastleCols);
+            }
+            yield return enemy.SprayWater(1, 0);
+            yield return enemy.SprayWater(4, 0);
+            yield return enemy.SprayWater(4, 0);
         }
 
         IEnumerator CraftDemo(CraftStation station)
