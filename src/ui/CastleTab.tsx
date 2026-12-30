@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-nati
 import { CASTLE_COLS, CASTLE_ROWS, ICE_BONUS, MAX_ICE, MOLDS, castlePower, currentIce } from "../game/logic.mjs";
 import { COLORS, ICE_STAGES, MOLD_VISUALS, NationTheme } from "./theme";
 import { SnowCharacter } from "./SnowCharacter";
+import { CastleScene } from "./CastleScene";
 
 interface Props {
   state: any;
@@ -66,7 +67,7 @@ export function CastleTab({ state, now, nationTheme, onPlaceDuck, onSprayWater }
       </View>
 
       {/* 6x4 Castle Grid */}
-      <View style={[styles.gridFrame, { borderColor: nationTheme.border }]}>
+      <CastleScene accent={nationTheme.primary}>
         {Array.from({ length: CASTLE_ROWS }, (_, row) => (
           <View key={row} style={styles.gridRow}>
             {Array.from({ length: CASTLE_COLS }, (_, col) => {
@@ -116,7 +117,7 @@ export function CastleTab({ state, now, nationTheme, onPlaceDuck, onSprayWater }
             })}
           </View>
         ))}
-      </View>
+      </CastleScene>
 
       {/* Unplaced Ducks Tray */}
       <Text style={styles.trayTitle}>
