@@ -35,7 +35,7 @@ namespace SnowDuck.World
         {
             var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
             var m = new Material(shader);
-            if (ColorUtility.TryParseHtmlString(hex, out var c)) m.color = c;
+            if (ColorUtility.TryParseHtmlString(hex, out var c)) { m.color = c; if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c); }
             if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smoothness);
             if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", smoothness);
             return m;
