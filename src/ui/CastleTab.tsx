@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-nati
 // @ts-ignore plain JS logic layer
 import { CASTLE_COLS, CASTLE_ROWS, ICE_BONUS, MAX_ICE, MOLDS, castlePower, currentIce } from "../game/logic.mjs";
 import { COLORS, ICE_STAGES, MOLD_VISUALS, NationTheme } from "./theme";
+import { SnowCharacter } from "./SnowCharacter";
 
 interface Props {
   state: any;
@@ -100,7 +101,7 @@ export function CastleTab({ state, now, nationTheme, onPlaceDuck, onSprayWater }
                 >
                   {cell && vis ? (
                     <>
-                      <Text style={styles.cellEmoji}>{vis.emoji}</Text>
+                      <SnowCharacter moldId={duck.moldId} size={52} scarf={nationTheme.primary} ice={ice} />
                       {iceStage.badge && (
                         <View style={styles.iceTag}>
                           <Text style={styles.iceTagText}>{iceStage.badge}</Text>
@@ -142,7 +143,7 @@ export function CastleTab({ state, now, nationTheme, onPlaceDuck, onSprayWater }
                 ]}
                 onPress={() => setSelectedDuckIdx(index)}
               >
-                <Text style={styles.duckChipEmoji}>{vis.emoji}</Text>
+                <SnowCharacter moldId={duck.moldId} size={44} scarf={nationTheme.primary} />
                 <Text style={styles.duckChipName}>{mold.name.replace(" 틀", "")}</Text>
                 <Text style={styles.duckChipPower}>⚡{mold.power}</Text>
               </TouchableOpacity>
