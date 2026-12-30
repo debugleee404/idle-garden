@@ -78,7 +78,7 @@ namespace SnowDuck.UI
             _themeLabel = MakeLabel(bar.transform, CastleThemes.All[0].Name, 44, FontStyle.Bold, Navy,
                 new Vector2(0.5f, 0.5f), new Vector2(0, 22), new Vector2(520, 72), TextAnchor.MiddleCenter);
 
-            _dots = new Image[CastleThemes.All.Length];
+            _dots = new Image[CastleThemes.All.Count];
             for (int i = 0; i < _dots.Length; i++)
             {
                 var dot = new GameObject($"Dot{i}");
@@ -95,7 +95,7 @@ namespace SnowDuck.UI
 
         void StepTheme(int delta)
         {
-            _themeIndex = (_themeIndex + delta + CastleThemes.All.Length) % CastleThemes.All.Length;
+            _themeIndex = (_themeIndex + delta + CastleThemes.All.Count) % CastleThemes.All.Count;
             var theme = CastleThemes.All[_themeIndex];
             _themeLabel.text = theme.Name;
             for (int i = 0; i < _dots.Length; i++)
