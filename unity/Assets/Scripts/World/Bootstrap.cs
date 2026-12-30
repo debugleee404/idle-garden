@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using SnowDuck.Core;
 using SnowDuck.UI;
+using SnowDuck.Battle;
 
 namespace SnowDuck.World
 {
@@ -19,6 +20,14 @@ namespace SnowDuck.World
             var castle = CastleBuilder.Build(MyNation, new Vector3(0, 0, 0));
             StartCoroutine(DemoStacking(castle));
             Snowfall.Create();
+            // enemy castle + slingshot aiming demo
+            var enemy = CastleBuilder.Build(NationId.Penguin, new Vector3(0, 0, 16f));
+            var launch = new GameObject("LaunchPoint");
+            launch.transform.position = new Vector3(0, 1.6f, -5.5f);
+            var sling = new GameObject("Slingshot").AddComponent<SlingshotController>();
+            sling.LaunchPoint = launch.transform;
+            sling.TargetCastle = enemy;
+
             var ui = new GameObject("GameUI").AddComponent<GameUI>();
             ui.Init(castle, $"{GameData.Nations[MyNation].Name} · 건설 기간");
         }
