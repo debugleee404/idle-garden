@@ -132,7 +132,11 @@ namespace SnowDuck.Battle
             Effects.SnowBurst(point, 42);
             Effects.Sparkle(point, 10);
             if (TargetCastle != null)
+            {
+                int gained = TargetCastle.RegisterHit(point);
+                if (gained > 0) SnowDuck.UI.GameUI.AddScore(gained);
                 StartCoroutine(ShakeCastle());
+            }
             Destroy(gameObject, 0.05f);
         }
 
