@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-nati
 // @ts-ignore plain JS logic layer
 import { NATIONS, castlePower, newGame, placeDuck, seasonPhase, simulateBattle, sprayWater } from "../game/logic.mjs";
 import { COLORS, NATION_THEMES, NationId, NationTheme } from "./theme";
+import { BattleScene } from "./BattleScene";
 
 interface Props {
   state: any;
@@ -60,6 +61,7 @@ export function BattleTab({ state, now, nationTheme, onBattleWin }: Props) {
     score: number;
   } | null>(null);
   const [totalScore, setTotalScore] = useState(0);
+  const [battle, setBattle] = useState<{ rivalId: NationId; ducks: number; knocked: number; key: number } | null>(null);
 
   const rivals = useMemo(() => {
     const others = (["duck", "bear", "cat", "penguin"] as NationId[]).filter((n) => n !== state.nationId);
@@ -81,6 +83,7 @@ export function BattleTab({ state, now, nationTheme, onBattleWin }: Props) {
       score: res.score,
     });
     setTotalScore((prev) => prev + res.score);
+    setBattle({ rivalId: rival.id, ducks: rival.ducks, knocked: res.knocked, key: Date.now() });
     onBattleWin?.(res.score);
   };
 
@@ -130,6 +133,18 @@ export function BattleTab({ state, now, nationTheme, onBattleWin }: Props) {
           </Text>
           <Text style={styles.resultScore}>나라 점수 +{lastResult.score}점 획득 ✨</Text>
         </View>
+      )}
+
+      {battle && (
+        <BattleScene
+          attackerMold={state.ducks[0]?.moldId || "duck"}
+          attackerScarf={nationTheme.primary}
+          defenderMold="duck"
+          defenderScarf={NATION_THEMES[battle.rivalId].primary}
+          defenderCount={battle.ducks}
+          knocked={battle.knocked}
+          playKey={battle.key}
+        />
       )}
 
       {/* Opponent List */}
