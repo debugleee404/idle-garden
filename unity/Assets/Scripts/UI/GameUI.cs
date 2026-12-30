@@ -1,19 +1,24 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
+using SnowDuck.Core;
 using SnowDuck.World;
 
 namespace SnowDuck.UI
 {
-    // Code-built UI following the anti-AI-look guideline:
-    // no card stacks, no emoji, one accent color, generous spacing,
-    // bottom action bar + top-left status line only.
+    // Main screen UI per Antigravity spec (docs/ui-mockup/MAIN-SCREEN-SPEC.md):
+    // white + deep navy #1C2138 + single accent #5B7DB1, two font sizes,
+    // top status line, circular action buttons, bottom theme bar with dots.
     public class GameUI : MonoBehaviour
     {
+        static readonly Color Navy = new Color(0.11f, 0.13f, 0.22f, 1f);
+        static readonly Color Accent = new Color(0.36f, 0.49f, 0.69f, 1f);
+
         Castle _castle;
         int _themeIndex;
         Text _themeLabel;
-        Text _statusLabel;
+        Text _scoreLabel;
+        Image[] _dots;
         static GameUI _instance;
         int _score;
 
@@ -21,13 +26,14 @@ namespace SnowDuck.UI
         {
             if (_instance == null) return;
             _instance._score += gained;
-            _instance._statusLabel.text = $"나라 점수 {_instance._score}점";
+            _instance._scoreLabel.text = _instance._score.ToString("N0");
         }
 
-        public void Init(Castle castle, string status)
+        public void Init(Castle castle, string nationName)
         {
             _instance = this;
             _castle = castle;
+
             var canvasGo = new GameObject("Canvas");
             var canvas = canvasGo.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -35,10 +41,8 @@ namespace SnowDuck.UI
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1080, 1920);
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            // portrait phones match width, landscape/desktop match height: never clip
             scaler.matchWidthOrHeight = Camera.main != null && Camera.main.aspect > 1f ? 1f : 0f;
             canvasGo.AddComponent<GraphicRaycaster>();
-            // Without an EventSystem, buttons never receive clicks.
             if (FindFirstObjectByType<EventSystem>() == null)
             {
                 var es = new GameObject("EventSystem");
@@ -46,72 +50,111 @@ namespace SnowDuck.UI
                 es.AddComponent<StandaloneInputModule>();
             }
 
-            _statusLabel = MakeText(canvasGo.transform, status, 40, FontStyle.Bold,
-                new Color(0.11f, 0.13f, 0.22f), new Vector2(0, 1), new Vector2(48, -64), TextAnchor.UpperLeft);
+            // top status line, no card background
+            MakeLabel(canvasGo.transform, nationName, 44, FontStyle.Bold, Navy,
+                new Vector2(0, 1), new Vector2(48, -72), new Vector2(420, 72), TextAnchor.MiddleLeft);
+            MakeLabel(canvasGo.transform, "건설 기간", 32, FontStyle.Normal, Navy,
+                new Vector2(0, 1), new Vector2(360, -72), new Vector2(280, 72), TextAnchor.MiddleLeft);
+            _scoreLabel = MakeLabel(canvasGo.transform, "0", 32, FontStyle.Bold, Navy,
+                new Vector2(1, 1), new Vector2(-48, -72), new Vector2(280, 72), TextAnchor.MiddleRight);
 
-            // bottom bar: theme prev / name / next
-            var bar = MakePanel(canvasGo.transform, new Vector2(0.5f, 0), new Vector2(0, 56), new Vector2(620, 92),
-                new Color(1, 1, 1, 0.88f));
-            MakeButton(bar.transform, "‹", new Vector2(-240, 0), () => CycleTheme(-1));
-            _themeLabel = MakeText(bar.transform, CastleThemes.All[0].Name, 44, FontStyle.Bold,
-                new Color(0.11f, 0.13f, 0.22f), new Vector2(0.5f, 0.5f), Vector2.zero, TextAnchor.MiddleCenter);
-            MakeButton(bar.transform, "›", new Vector2(240, 0), () => CycleTheme(1));
+            // circular action buttons, right side stacked
+            MakeCircleButton(canvasGo.transform, "전투", new Vector2(-48 - 80, 496 + 80));
+            MakeCircleButton(canvasGo.transform, "제작", new Vector2(-48 - 80, 288 + 80));
+
+            // bottom theme bar
+            var bar = new GameObject("ThemeBar");
+            bar.transform.SetParent(canvasGo.transform, false);
+            var barImg = bar.AddComponent<Image>();
+            barImg.color = new Color(1, 1, 1, 0.92f);
+            var barRt = bar.GetComponent<RectTransform>();
+            barRt.anchorMin = new Vector2(0.5f, 0);
+            barRt.anchorMax = new Vector2(0.5f, 0);
+            barRt.anchoredPosition = new Vector2(0, 72 + 84);
+            barRt.sizeDelta = new Vector2(984, 168);
+
+            MakeArrowButton(bar.transform, "‹", new Vector2(-396, 0), () => StepTheme(-1));
+            MakeArrowButton(bar.transform, "›", new Vector2(396, 0), () => StepTheme(1));
+            _themeLabel = MakeLabel(bar.transform, CastleThemes.All[0].Name, 44, FontStyle.Bold, Navy,
+                new Vector2(0.5f, 0.5f), new Vector2(0, 22), new Vector2(520, 72), TextAnchor.MiddleCenter);
+
+            _dots = new Image[CastleThemes.All.Length];
+            for (int i = 0; i < _dots.Length; i++)
+            {
+                var dot = new GameObject($"Dot{i}");
+                dot.transform.SetParent(bar.transform, false);
+                var img = dot.AddComponent<Image>();
+                img.color = i == 0 ? Accent : new Color(Navy.r, Navy.g, Navy.b, 0.12f);
+                var rt = dot.GetComponent<RectTransform>();
+                rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+                rt.anchoredPosition = new Vector2((i - 2) * 32, -44);
+                rt.sizeDelta = new Vector2(14, 14);
+                _dots[i] = img;
+            }
         }
 
-        void CycleTheme(int dir)
+        void StepTheme(int delta)
         {
-            _themeIndex = (_themeIndex + dir + CastleThemes.All.Count) % CastleThemes.All.Count;
+            _themeIndex = (_themeIndex + delta + CastleThemes.All.Length) % CastleThemes.All.Length;
             var theme = CastleThemes.All[_themeIndex];
-            _castle.ApplyTheme(theme);
             _themeLabel.text = theme.Name;
+            for (int i = 0; i < _dots.Length; i++)
+                _dots[i].color = i == _themeIndex ? Accent : new Color(Navy.r, Navy.g, Navy.b, 0.12f);
+            _castle.ApplyTheme(theme);
         }
 
-        static GameObject MakePanel(Transform parent, Vector2 anchor, Vector2 pos, Vector2 size, Color color)
+        Text MakeLabel(Transform parent, string text, int size, FontStyle style, Color color,
+            Vector2 anchor, Vector2 pos, Vector2 sizeDelta, TextAnchor align)
         {
-            var go = new GameObject("Panel");
+            var go = new GameObject("Label");
             go.transform.SetParent(parent, false);
-            var img = go.AddComponent<Image>();
-            img.color = color;
+            var label = go.AddComponent<Text>();
+            label.text = text;
+            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            label.fontSize = size;
+            label.fontStyle = style;
+            label.color = color;
+            label.alignment = align;
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = rt.anchorMax = anchor;
+            rt.pivot = new Vector2(anchor.x, anchor.y);
             rt.anchoredPosition = pos;
-            rt.sizeDelta = size;
-            return go;
+            rt.sizeDelta = sizeDelta;
+            return label;
         }
 
-        static Text MakeText(Transform parent, string content, int size, FontStyle style, Color color,
-                             Vector2 anchor, Vector2 pos, TextAnchor align)
+        void MakeCircleButton(Transform parent, string text, Vector2 pos)
         {
-            var go = new GameObject("Text");
-            go.transform.SetParent(parent, false);
-            var text = go.AddComponent<Text>();
-            text.text = content;
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            text.fontSize = size;
-            text.fontStyle = style;
-            text.color = color;
-            text.alignment = align;
-            var rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = rt.anchorMax = anchor;
-            rt.anchoredPosition = pos;
-            rt.sizeDelta = new Vector2(640, 90);
-            return text;
-        }
-
-        static void MakeButton(Transform parent, string label, Vector2 pos, UnityEngine.Events.UnityAction onClick)
-        {
-            var go = new GameObject("Button");
+            var go = new GameObject(text + "Button");
             go.transform.SetParent(parent, false);
             var img = go.AddComponent<Image>();
-            img.color = new Color(0.36f, 0.49f, 0.69f, 1f);
-            var btn = go.AddComponent<Button>();
-            btn.onClick.AddListener(onClick);
+            img.color = Accent;
+            var button = go.AddComponent<Button>();
+            button.targetGraphic = img;
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = new Vector2(1, 0);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = new Vector2(160, 160);
+            MakeLabel(go.transform, text, 32, FontStyle.Bold, Color.white,
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(160, 64), TextAnchor.MiddleCenter);
+        }
+
+        void MakeArrowButton(Transform parent, string text, Vector2 pos, UnityEngine.Events.UnityAction onClick)
+        {
+            var go = new GameObject("Arrow");
+            go.transform.SetParent(parent, false);
+            var img = go.AddComponent<Image>();
+            img.color = Accent;
+            var button = go.AddComponent<Button>();
+            button.targetGraphic = img;
+            button.onClick.AddListener(onClick);
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = pos;
-            rt.sizeDelta = new Vector2(76, 68);
-            MakeText(go.transform, label, 56, FontStyle.Bold, Color.white,
-                new Vector2(0.5f, 0.5f), Vector2.zero, TextAnchor.MiddleCenter);
+            rt.sizeDelta = new Vector2(120, 120);
+            MakeLabel(go.transform, text, 64, FontStyle.Bold, Color.white,
+                new Vector2(0.5f, 0.5f), new Vector2(0, 4), new Vector2(120, 96), TextAnchor.MiddleCenter);
         }
     }
 }
