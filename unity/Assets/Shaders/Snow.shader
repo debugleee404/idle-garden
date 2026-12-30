@@ -55,7 +55,7 @@ Shader "SnowDuck/Snow"
                 float ndotl = saturate(dot(N, mainLight.direction));
                 // wrap lighting fakes subsurface scattering in snow
                 float wrap = saturate((dot(N, mainLight.direction) + 0.55) / 1.55);
-                float3 col = _BaseColor.rgb * (0.42 + 0.68 * wrap) * mainLight.color;
+                float3 col = _BaseColor.rgb * (0.30 + 0.55 * wrap) * mainLight.color;
                 col *= lerp(0.72, 1.0, mainLight.shadowAttenuation);
                 // fresnel rim: light through snow edges
                 float fresnel = pow(1.0 - saturate(dot(N, V)), _RimPower);
@@ -63,7 +63,7 @@ Shader "SnowDuck/Snow"
                 // procedural sparkle glints
                 float glint = step(0.997, hash(floor(IN.positionWS * 42.0)));
                 col += glint * _Sparkle * ndotl;
-                col += _BaseColor.rgb * 0.18; // ambient lift
+                col += _BaseColor.rgb * 0.08; // ambient lift
                 return half4(col, 1);
             }
             ENDHLSL
