@@ -1,0 +1,127 @@
+using System.Collections;
+using UnityEngine;
+using SnowDuck.Core;
+
+namespace SnowDuck.World
+{
+    public class Castle : MonoBehaviour
+    {
+        public NationId Nation;
+        readonly GameObject[,] _ducks = new GameObject[GameData.CastleCols, GameData.CastleRows];
+        readonly int[,] _ice = new int[GameData.CastleCols, GameData.CastleRows];
+
+        public Vector3 SlotPosition(int col, int row) =>
+            transform.position + new Vector3(-3.75f + col * 1.5f, 1.15f + row * 1.35f, 0);
+
+        // Duck drops from above, lands with squash and snow burst.
+        public IEnumerator StackDuck(MoldId mold, NationId nation, int col, int row)
+        {
+            var duck = SnowCharacterFactory.Create(mold, nation, 0.92f);
+            duck.transform.SetParent(transform, false);
+            var target = SlotPosition(col, row);
+            var start = target + Vector3.up * 6f;
+            duck.transform.position = start;
+            _ducks[col, row] = duck;
+
+            float t = 0f;
+            while (t < 1f)
+            {
+                t += Time.deltaTime / 0.55f;
+                float e = t * t; // accelerating fall
+                duck.transform.position = Vector3.Lerp(start, target, e);
+                yield return null;
+            }
+            duck.transform.position = target;
+            Effects.SnowBurst(target + Vector3.down * 0.2f, 26);
+            yield return Squash(duck.transform);
+        }
+
+        IEnumerator Squash(Transform tr)
+        {
+            var baseScale = tr.localScale;
+            float t = 0f;
+            while (t < 1f)
+            {
+                t += Time.deltaTime / 0.32f;
+                float s = Mathf.Sin(t * Mathf.PI);
+                tr.localScale = new Vector3(baseScale.x * (1 + 0.16f * s), baseScale.y * (1 - 0.22f * s), baseScale.z * (1 + 0.16f * s));
+                yield return null;
+            }
+            tr.localScale = baseScale;
+        }
+
+        // Water droplets, then an ice shell grows around the duck.
+        public IEnumerator SprayWater(int col, int row)
+        {
+            var duck = _ducks[col, row];
+            if (duck == null || _ice[col, row] >= GameData.MaxIce) yield break;
+            Effects.WaterSpray(duck.transform.position + Vector3.up * 0.8f);
+            yield return new WaitForSeconds(0.45f);
+            _ice[col, row]++;
+            var shell = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            shell.name = $"IceShell_{_ice[col, row]}";
+            shell.transform.SetParent(duck.transform, false);
+            shell.transform.localPosition = new Vector3(0, 0.72f, 0);
+            float s = 1.06f + _ice[col, row] * 0.07f;
+            shell.transform.localScale = new Vector3(s, s * 1.18f, s);
+            shell.GetComponent<Renderer>().material = Materials.Ice;
+            Destroy(shell.GetComponent<Collider>());
+            Effects.Sparkle(duck.transform.position + Vector3.up * 1f, 14);
+        }
+
+        public int IceAt(int col, int row) => _ice[col, row];
+        public GameObject DuckAt(int col, int row) => _ducks[col, row];
+    }
+
+    public static class CastleBuilder
+    {
+        public static Castle Build(NationId nation, Vector3 position)
+        {
+            var root = new GameObject($"Castle_{nation}");
+            root.transform.position = position;
+            var castle = root.AddComponent<Castle>();
+            castle.Nation = nation;
+
+            var wallMat = Materials.Color("#E4F0FB", 0.45f);
+            // main wall
+            Box(root, new Vector3(0, 1.7f, 0.55f), new Vector3(10.4f, 3.4f, 1.1f), wallMat);
+            // battlements
+            for (int i = 0; i < 7; i++)
+                Box(root, new Vector3(-4.8f + i * 1.6f, 3.65f, 0.55f), new Vector3(0.9f, 0.55f, 1.1f), wallMat);
+            // towers
+            foreach (var x in new[] { -5.9f, 5.9f })
+            {
+                var tower = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                tower.transform.SetParent(root.transform, false);
+                tower.transform.localPosition = new Vector3(x, 2.4f, 0.4f);
+                tower.transform.localScale = new Vector3(2.2f, 2.4f, 2.2f);
+                tower.GetComponent<Renderer>().material = wallMat;
+                Object.Destroy(tower.GetComponent<Collider>());
+                // nation flag
+                var pole = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                pole.transform.SetParent(root.transform, false);
+                pole.transform.localPosition = new Vector3(x, 5.6f, 0.4f);
+                pole.transform.localScale = new Vector3(0.07f, 0.9f, 0.07f);
+                pole.GetComponent<Renderer>().material = Materials.Color("#8A5A33", 0.4f);
+                Object.Destroy(pole.GetComponent<Collider>());
+                Box(root, new Vector3(x + 0.42f, 6.15f, 0.4f), new Vector3(0.85f, 0.5f, 0.05f),
+                    Materials.Color(GameData.Nations[nation].ColorHex, 0.6f));
+            }
+            // ledges ducks stand on
+            for (int row = 0; row < GameData.CastleRows; row++)
+                Box(root, new Vector3(0, 0.98f + row * 1.35f, -0.15f), new Vector3(9.6f, 0.16f, 1.5f),
+                    Materials.Color("#F4F9FF", 0.35f));
+            return castle;
+        }
+
+        static void Box(GameObject parent, Vector3 pos, Vector3 scale, Material mat)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.transform.SetParent(parent.transform, false);
+            go.transform.localPosition = pos;
+            go.transform.localScale = scale;
+            go.GetComponent<Renderer>().material = mat;
+            Object.Destroy(go.GetComponent<Collider>());
+        }
+    }
+}
