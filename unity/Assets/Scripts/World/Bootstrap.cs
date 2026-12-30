@@ -21,7 +21,7 @@ namespace SnowDuck.World
             StartCoroutine(DemoStacking(castle));
             Snowfall.Create();
             // enemy castle + slingshot aiming demo
-            var enemy = CastleBuilder.Build(NationId.Penguin, new Vector3(0, 0, 16f));
+            var enemy = CastleBuilder.Build(NationId.Penguin, new Vector3(0, 0, 22f));
             var launch = new GameObject("LaunchPoint");
             launch.transform.position = new Vector3(0, 1.6f, -5.5f);
             var sling = new GameObject("Slingshot").AddComponent<SlingshotController>();
@@ -40,19 +40,19 @@ namespace SnowDuck.World
             var camGo = new GameObject("Main Camera");
             var cam = camGo.AddComponent<Camera>();
             cam.tag = "MainCamera";
-            camGo.transform.position = new Vector3(0, 7.5f, -13f);
-            camGo.transform.LookAt(new Vector3(0, 1.6f, 0));
+            camGo.transform.position = new Vector3(0, 4.6f, -11.5f);
+            camGo.transform.LookAt(new Vector3(0, 1.9f, 0));
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.68f, 0.84f, 0.96f);
 
             var sun = new GameObject("Sun").AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.intensity = 1.6f;
+            sun.intensity = 1.15f;
             sun.color = new Color(1f, 0.96f, 0.88f);
             sun.shadows = LightShadows.Soft;
             sun.transform.rotation = Quaternion.Euler(48f, -32f, 0);
 
-            RenderSettings.ambientLight = new Color(0.72f, 0.8f, 0.92f);
+            RenderSettings.ambientLight = new Color(0.55f, 0.63f, 0.78f);
             RenderSettings.fog = true;
             RenderSettings.fogColor = new Color(0.85f, 0.92f, 0.99f);
             RenderSettings.fogDensity = 0.008f;
