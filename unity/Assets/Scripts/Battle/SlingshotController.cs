@@ -135,7 +135,11 @@ namespace SnowDuck.Battle
             if (TargetCastle != null)
             {
                 int gained = TargetCastle.RegisterHit(point);
-                if (gained > 0) SnowDuck.UI.GameUI.AddScore(gained);
+                if (gained > 0)
+                {
+                    SnowDuck.UI.GameUI.AddScore(gained);
+                    SnowDuck.UI.DamageHud.Damage(true, gained, point);
+                }
                 StartCoroutine(ShakeCastle());
             }
             Destroy(gameObject, 0.05f);
