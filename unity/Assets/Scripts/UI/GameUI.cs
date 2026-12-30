@@ -23,6 +23,9 @@ namespace SnowDuck.UI
             var scaler = canvasGo.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1080, 1920);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            // portrait phones match width, landscape/desktop match height: never clip
+            scaler.matchWidthOrHeight = Camera.main != null && Camera.main.aspect > 1f ? 1f : 0f;
             canvasGo.AddComponent<GraphicRaycaster>();
 
             _statusLabel = MakeText(canvasGo.transform, status, 40, FontStyle.Bold,
@@ -73,7 +76,7 @@ namespace SnowDuck.UI
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = rt.anchorMax = anchor;
             rt.anchoredPosition = pos;
-            rt.sizeDelta = new Vector2(700, 90);
+            rt.sizeDelta = new Vector2(640, 90);
             return text;
         }
 
