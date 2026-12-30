@@ -43,7 +43,7 @@ namespace SnowDuck.UI
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1080, 1920);
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = Camera.main != null && Camera.main.aspect > 1f ? 1f : 0f;
+            scaler.matchWidthOrHeight = 0.5f;
             canvasGo.AddComponent<GraphicRaycaster>();
             if (FindFirstObjectByType<EventSystem>() == null)
             {
@@ -53,11 +53,11 @@ namespace SnowDuck.UI
             }
 
             // top status line, no card background
-            MakeLabel(canvasGo.transform, nationName, 44, FontStyle.Bold, Navy,
+            MakeLabel(canvasGo.transform, nationName, 56, FontStyle.Bold, Navy,
                 new Vector2(0, 1), new Vector2(48, -72), new Vector2(420, 72), TextAnchor.MiddleLeft);
-            MakeLabel(canvasGo.transform, "건설 기간", 32, FontStyle.Normal, Navy,
+            MakeLabel(canvasGo.transform, "건설 기간", 40, FontStyle.Normal, Navy,
                 new Vector2(0, 1), new Vector2(360, -72), new Vector2(280, 72), TextAnchor.MiddleLeft);
-            _scoreLabel = MakeLabel(canvasGo.transform, "0", 32, FontStyle.Bold, Navy,
+            _scoreLabel = MakeLabel(canvasGo.transform, "0", 44, FontStyle.Bold, Navy,
                 new Vector2(1, 1), new Vector2(-48, -72), new Vector2(280, 72), TextAnchor.MiddleRight);
 
             // circular action buttons, right side stacked
@@ -68,7 +68,7 @@ namespace SnowDuck.UI
             var bar = new GameObject("ThemeBar");
             bar.transform.SetParent(canvasGo.transform, false);
             var barImg = bar.AddComponent<Image>();
-            barImg.color = new Color(1, 1, 1, 0.92f);
+            barImg.color = new Color(0.11f, 0.13f, 0.22f, 0.82f);
             var barRt = bar.GetComponent<RectTransform>();
             barRt.anchorMin = new Vector2(0.5f, 0);
             barRt.anchorMax = new Vector2(0.5f, 0);
@@ -77,7 +77,7 @@ namespace SnowDuck.UI
 
             MakeArrowButton(bar.transform, "‹", new Vector2(-396, 0), () => StepTheme(-1));
             MakeArrowButton(bar.transform, "›", new Vector2(396, 0), () => StepTheme(1));
-            _themeLabel = MakeLabel(bar.transform, CastleThemes.All[0].Name, 44, FontStyle.Bold, Navy,
+            _themeLabel = MakeLabel(bar.transform, CastleThemes.All[0].Name, 52, FontStyle.Bold, Color.white,
                 new Vector2(0.5f, 0.5f), new Vector2(0, 22), new Vector2(520, 72), TextAnchor.MiddleCenter);
 
             new GameObject("DamageHud").AddComponent<DamageHud>().Init(canvas);
@@ -88,7 +88,7 @@ namespace SnowDuck.UI
                 var dot = new GameObject($"Dot{i}");
                 dot.transform.SetParent(bar.transform, false);
                 var img = dot.AddComponent<Image>();
-                img.color = i == 0 ? Accent : new Color(Navy.r, Navy.g, Navy.b, 0.12f);
+                img.color = i == 0 ? Color.white : new Color(1, 1, 1, 0.35f);
                 var rt = dot.GetComponent<RectTransform>();
                 rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
                 rt.anchoredPosition = new Vector2((i - 2) * 32, -44);
@@ -103,7 +103,7 @@ namespace SnowDuck.UI
             var theme = CastleThemes.All[_themeIndex];
             _themeLabel.text = theme.Name;
             for (int i = 0; i < _dots.Length; i++)
-                _dots[i].color = i == _themeIndex ? Accent : new Color(Navy.r, Navy.g, Navy.b, 0.12f);
+                _dots[i].color = i == _themeIndex ? Color.white : new Color(1, 1, 1, 0.35f);
             _castle.ApplyTheme(theme);
         }
 
