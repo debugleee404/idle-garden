@@ -129,8 +129,9 @@ namespace SnowDuck.Battle
             if (_done) return;
             _done = true;
             var point = collision.contacts[0].point;
-            Effects.SnowBurst(point, 42);
-            Effects.Sparkle(point, 10);
+            Effects.SnowBurst(point, 70);
+            Effects.Sparkle(point, 26);
+            StartCoroutine(HitStop());
             if (TargetCastle != null)
             {
                 int gained = TargetCastle.RegisterHit(point);
@@ -138,6 +139,13 @@ namespace SnowDuck.Battle
                 StartCoroutine(ShakeCastle());
             }
             Destroy(gameObject, 0.05f);
+        }
+
+        IEnumerator HitStop()
+        {
+            Time.timeScale = 0.25f;
+            yield return new WaitForSecondsRealtime(0.14f);
+            Time.timeScale = 1f;
         }
 
         IEnumerator ShakeCastle()
