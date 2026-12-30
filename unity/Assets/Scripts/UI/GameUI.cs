@@ -14,9 +14,19 @@ namespace SnowDuck.UI
         int _themeIndex;
         Text _themeLabel;
         Text _statusLabel;
+        static GameUI _instance;
+        int _score;
+
+        public static void AddScore(int gained)
+        {
+            if (_instance == null) return;
+            _instance._score += gained;
+            _instance._statusLabel.text = $"나라 점수 {_instance._score}점";
+        }
 
         public void Init(Castle castle, string status)
         {
+            _instance = this;
             _castle = castle;
             var canvasGo = new GameObject("Canvas");
             var canvas = canvasGo.AddComponent<Canvas>();
