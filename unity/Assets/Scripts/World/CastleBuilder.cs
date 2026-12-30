@@ -7,6 +7,28 @@ namespace SnowDuck.World
     public class Castle : MonoBehaviour
     {
         public NationId Nation;
+        public CastleTheme Theme = CastleThemes.All[0];
+        readonly System.Collections.Generic.List<(Renderer r, string part)> _themed = new();
+
+        public void RegisterThemed(Renderer r, string part) => _themed.Add((r, part));
+
+        public void ApplyTheme(CastleTheme theme)
+        {
+            Theme = theme;
+            foreach (var (r, part) in _themed)
+            {
+                if (r == null) continue;
+                r.material = part switch
+                {
+                    "wall" => Materials.Color(theme.Wall, 0.45f),
+                    "tower" => Materials.Color(theme.Tower, 0.45f),
+                    "ledge" => Materials.Color(theme.Ledge, 0.35f),
+                    "roof" => Materials.Color(theme.Roof, 0.55f),
+                    _ => r.material,
+                };
+            }
+            Effects.Sparkle(transform.position + UnityEngine.Vector3.up * 3f, 30);
+        }
         readonly GameObject[,] _ducks = new GameObject[GameData.CastleCols, GameData.CastleRows];
         readonly int[,] _ice = new int[GameData.CastleCols, GameData.CastleRows];
 
@@ -82,12 +104,13 @@ namespace SnowDuck.World
             var castle = root.AddComponent<Castle>();
             castle.Nation = nation;
 
-            var wallMat = Materials.Color("#E4F0FB", 0.45f);
+            var theme = castle.Theme;
+            var wallMat = Materials.Color(theme.Wall, 0.45f);
             // main wall
-            Box(root, new Vector3(0, 1.7f, 0.55f), new Vector3(10.4f, 3.4f, 1.1f), wallMat);
+            castle.RegisterThemed(Box(root, new Vector3(0, 1.7f, 0.55f), new Vector3(10.4f, 3.4f, 1.1f), wallMat), "wall");
             // battlements
             for (int i = 0; i < 7; i++)
-                Box(root, new Vector3(-4.8f + i * 1.6f, 3.65f, 0.55f), new Vector3(0.9f, 0.55f, 1.1f), wallMat);
+                castle.RegisterThemed(Box(root, new Vector3(-4.8f + i * 1.6f, 3.65f, 0.55f), new Vector3(0.9f, 0.55f, 1.1f), wallMat), "wall");
             // towers
             foreach (var x in new[] { -5.9f, 5.9f })
             {
@@ -95,7 +118,8 @@ namespace SnowDuck.World
                 tower.transform.SetParent(root.transform, false);
                 tower.transform.localPosition = new Vector3(x, 2.4f, 0.4f);
                 tower.transform.localScale = new Vector3(2.2f, 2.4f, 2.2f);
-                tower.GetComponent<Renderer>().material = wallMat;
+                tower.GetComponent<Renderer>().material = Materials.Color(theme.Tower, 0.45f);
+                castle.RegisterThemed(tower.GetComponent<Renderer>(), "tower");
                 Object.Destroy(tower.GetComponent<Collider>());
                 // nation flag
                 var pole = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -104,24 +128,26 @@ namespace SnowDuck.World
                 pole.transform.localScale = new Vector3(0.07f, 0.9f, 0.07f);
                 pole.GetComponent<Renderer>().material = Materials.Color("#8A5A33", 0.4f);
                 Object.Destroy(pole.GetComponent<Collider>());
-                Box(root, new Vector3(x + 0.42f, 6.15f, 0.4f), new Vector3(0.85f, 0.5f, 0.05f),
-                    Materials.Color(GameData.Nations[nation].ColorHex, 0.6f));
+                castle.RegisterThemed(Box(root, new Vector3(x + 0.42f, 6.15f, 0.4f), new Vector3(0.85f, 0.5f, 0.05f),
+                    Materials.Color(GameData.Nations[nation].ColorHex, 0.6f)), "roof");
             }
             // ledges ducks stand on
             for (int row = 0; row < GameData.CastleRows; row++)
-                Box(root, new Vector3(0, 0.98f + row * 1.35f, -0.15f), new Vector3(9.6f, 0.16f, 1.5f),
-                    Materials.Color("#F4F9FF", 0.35f));
+                castle.RegisterThemed(Box(root, new Vector3(0, 0.98f + row * 1.35f, -0.15f), new Vector3(9.6f, 0.16f, 1.5f),
+                    Materials.Color(theme.Ledge, 0.35f)), "ledge");
             return castle;
         }
 
-        static void Box(GameObject parent, Vector3 pos, Vector3 scale, Material mat)
+        static Renderer Box(GameObject parent, Vector3 pos, Vector3 scale, Material mat)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.transform.SetParent(parent.transform, false);
             go.transform.localPosition = pos;
             go.transform.localScale = scale;
-            go.GetComponent<Renderer>().material = mat;
+            var r = go.GetComponent<Renderer>();
+            r.material = mat;
             Object.Destroy(go.GetComponent<Collider>());
+            return r;
         }
     }
 }
