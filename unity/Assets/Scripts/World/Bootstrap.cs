@@ -28,6 +28,9 @@ namespace SnowDuck.World
             sling.LaunchPoint = launch.transform;
             sling.TargetCastle = enemy;
 
+            var station = CraftStation.Build(new Vector3(-7.6f, 0, -2.5f));
+            StartCoroutine(CraftDemo(station));
+
             var ui = new GameObject("GameUI").AddComponent<GameUI>();
             ui.Init(castle, $"{GameData.Nations[MyNation].Name} · 건설 기간");
         }
@@ -69,6 +72,14 @@ namespace SnowDuck.World
                 hill.GetComponent<Renderer>().material = Materials.Color("#DCEBF8", 0.3f);
                 Destroy(hill.GetComponent<Collider>());
             }
+        }
+
+        IEnumerator CraftDemo(CraftStation station)
+        {
+            yield return new WaitForSeconds(1.2f);
+            yield return station.Craft(MoldId.Duck, MyNation, 2.2f, null);
+            yield return new WaitForSeconds(0.8f);
+            yield return station.Craft(MoldId.Cat, MyNation, 2.2f, null);
         }
 
         IEnumerator DemoStacking(Castle castle)
