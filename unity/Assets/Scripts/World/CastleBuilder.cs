@@ -33,7 +33,7 @@ namespace SnowDuck.World
         readonly int[,] _ice = new int[GameData.CastleCols, GameData.CastleRows];
 
         public Vector3 SlotPosition(int col, int row) =>
-            transform.position + new Vector3(-3.75f + col * 1.5f, 1.15f + row * 1.35f, 0);
+            transform.position + new Vector3(-3.75f + col * 1.5f, 1.15f + row * 1.35f, -0.55f);
 
         // Duck drops from above, lands with squash and snow burst.
         public IEnumerator StackDuck(MoldId mold, NationId nation, int col, int row)
@@ -92,6 +92,52 @@ namespace SnowDuck.World
         }
 
         public int IceAt(int col, int row) => _ice[col, row];
+
+        // Returns score gained. Ice shell breaks first; duck falls after.
+        public int RegisterHit(Vector3 point)
+        {
+            float best = float.MaxValue; int bc = -1, br = -1;
+            for (int c = 0; c < GameData.CastleCols; c++)
+            for (int r = 0; r < GameData.CastleRows; r++)
+            {
+                if (_ducks[c, r] == null) continue;
+                float d = Vector3.Distance(point, _ducks[c, r].transform.position + Vector3.up * 0.7f);
+                if (d < best) { best = d; bc = c; br = r; }
+            }
+            if (bc < 0 || best > 1.6f) return 0;
+
+            var duck = _ducks[bc, br];
+            if (_ice[bc, br] > 0)
+            {
+                _ice[bc, br]--;
+                var shell = duck.transform.Find($"IceShell_{_ice[bc, br] + 1}");
+                if (shell != null)
+                {
+                    Effects.SnowBurst(shell.position, 30);
+                    Effects.Sparkle(shell.position, 16);
+                    Destroy(shell.gameObject);
+                }
+                return 5; // ice broken
+            }
+            _ducks[bc, br] = null;
+            StartCoroutine(KnockDuck(duck));
+            return 10; // duck down
+        }
+
+        System.Collections.IEnumerator KnockDuck(GameObject duck)
+        {
+            var startPos = duck.transform.position;
+            var startRot = duck.transform.rotation;
+            float t = 0f;
+            while (t < 1f)
+            {
+                t += Time.deltaTime / 0.65f;
+                duck.transform.position = startPos + new Vector3(0, -1.2f * t * t + Mathf.Sin(t * Mathf.PI) * 0.35f, 0.8f * t);
+                duck.transform.rotation = startRot * Quaternion.Euler(78f * t, 0, 22f * t);
+                yield return null;
+            }
+            Effects.SnowBurst(duck.transform.position + Vector3.up * 0.2f, 22);
+        }
         public GameObject DuckAt(int col, int row) => _ducks[col, row];
     }
 
@@ -133,7 +179,7 @@ namespace SnowDuck.World
             }
             // ledges ducks stand on
             for (int row = 0; row < GameData.CastleRows; row++)
-                castle.RegisterThemed(Box(root, new Vector3(0, 0.98f + row * 1.35f, -0.15f), new Vector3(9.6f, 0.16f, 1.5f),
+                castle.RegisterThemed(Box(root, new Vector3(0, 0.98f + row * 1.35f, -0.45f), new Vector3(9.6f, 0.16f, 1.1f),
                     Materials.Color(theme.Ledge, 0.35f)), "ledge");
             return castle;
         }

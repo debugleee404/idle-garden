@@ -22,6 +22,15 @@ namespace SnowDuck.World
             Object.Destroy(ps.gameObject, 1.4f);
         }
 
+        public static void Steam(Vector3 pos)
+        {
+            var ps = MakeSystem(pos, "#FFFFFF", 0.16f, 1.1f);
+            var main = ps.main; main.startSpeed = 0.55f; main.gravityModifier = -0.25f;
+            var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Sphere; shape.radius = 0.3f;
+            ps.Emit(3);
+            Object.Destroy(ps.gameObject, 1.8f);
+        }
+
         static void Burst(Vector3 pos, int count, string hex, float speed, float life, float size, bool gravity)
         {
             var ps = MakeSystem(pos, hex, size, life);
