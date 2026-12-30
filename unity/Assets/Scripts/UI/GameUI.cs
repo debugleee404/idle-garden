@@ -137,6 +137,7 @@ namespace SnowDuck.UI
             var button = go.AddComponent<Button>();
             button.targetGraphic = img;
             button.onClick.AddListener(onClick);
+            go.AddComponent<MagneticButton>();
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = rt.anchorMax = new Vector2(1, 0);
             rt.pivot = new Vector2(0.5f, 0.5f);
