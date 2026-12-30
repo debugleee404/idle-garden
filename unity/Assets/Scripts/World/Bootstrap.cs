@@ -58,7 +58,7 @@ namespace SnowDuck.World
 
             var sun = new GameObject("Sun").AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.intensity = 1.15f;
+            sun.intensity = 0.95f;
             sun.color = new Color(1f, 0.96f, 0.88f);
             sun.shadows = LightShadows.Soft;
             sun.transform.rotation = Quaternion.Euler(48f, -32f, 0);
@@ -83,7 +83,8 @@ namespace SnowDuck.World
             var vignette = profile.Add<Vignette>();
             vignette.intensity.Override(0.16f);
             var color = profile.Add<ColorAdjustments>();
-            color.saturation.Override(8f);
+            color.saturation.Override(14f);
+            color.postExposure.Override(-0.55f);
             color.contrast.Override(6f);
 
             var volumeGo = new GameObject("PostProcess");
