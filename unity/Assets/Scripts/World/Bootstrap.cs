@@ -44,6 +44,7 @@ namespace SnowDuck.World
             cam.tag = "MainCamera";
             camGo.transform.position = new Vector3(0, 4.6f, -11.5f);
             camGo.transform.LookAt(new Vector3(0, 1.9f, 0));
+            camGo.AddComponent<CameraOrbit>();
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.68f, 0.84f, 0.96f);
 
