@@ -69,7 +69,7 @@ namespace SnowDuck.World
             shape.scale = new Vector3(30f, 1f, 18f);
             var vel = ps.velocityOverLifetime;
             vel.enabled = true;
-            vel.y = new ParticleSystem.MinMaxCurve(-1.15f);
+            vel.y = new ParticleSystem.MinMaxCurve(-1.3f, -1.0f);
             vel.x = new ParticleSystem.MinMaxCurve(-0.35f, 0.35f);
             var renderer = ps.GetComponent<ParticleSystemRenderer>();
             renderer.material = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit")
