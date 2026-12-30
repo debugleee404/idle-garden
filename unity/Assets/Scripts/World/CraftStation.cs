@@ -62,6 +62,7 @@ namespace SnowDuck.World
             // 2. press stamps down with squash
             yield return MovePress(_pressHome + Vector3.down * 1.18f, 0.32f, easeIn: true);
             Effects.SnowBurst(transform.position + Vector3.up * 0.85f, 24);
+            SoundBank.Play("stamp");
             yield return new WaitForSeconds(0.18f);
             yield return MovePress(_pressHome, 0.45f, easeIn: false);
 
@@ -86,6 +87,7 @@ namespace SnowDuck.World
             duck.transform.position = start;
             Effects.SnowBurst(start, 36);
             Effects.Sparkle(start + Vector3.up * 0.4f, 18);
+            SoundBank.Play("pop");
 
             t = 0f;
             while (t < 1f)
