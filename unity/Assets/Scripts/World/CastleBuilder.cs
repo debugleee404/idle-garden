@@ -77,6 +77,7 @@ namespace SnowDuck.World
         {
             var duck = _ducks[col, row];
             if (duck == null || _ice[col, row] >= GameData.MaxIce) yield break;
+            SoundBank.Play("splash");
             Effects.WaterSpray(duck.transform.position + Vector3.up * 0.8f);
             yield return new WaitForSeconds(0.45f);
             _ice[col, row]++;
