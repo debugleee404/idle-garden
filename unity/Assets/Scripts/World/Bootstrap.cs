@@ -3,6 +3,8 @@ using UnityEngine;
 using SnowDuck.Core;
 using SnowDuck.UI;
 using SnowDuck.Battle;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace SnowDuck.World
 {
@@ -56,6 +58,29 @@ namespace SnowDuck.World
             RenderSettings.fog = true;
             RenderSettings.fogColor = new Color(0.85f, 0.92f, 0.99f);
             RenderSettings.fogDensity = 0.008f;
+            BuildPostProcessing(camGo);
+        }
+
+        void BuildPostProcessing(GameObject camGo)
+        {
+            var camData = camGo.GetComponent<UniversalAdditionalCameraData>()
+                          ?? camGo.AddComponent<UniversalAdditionalCameraData>();
+            camData.renderPostProcessing = true;
+
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            var bloom = profile.Add<Bloom>();
+            bloom.intensity.Override(0.55f);
+            bloom.threshold.Override(0.85f);
+            var vignette = profile.Add<Vignette>();
+            vignette.intensity.Override(0.16f);
+            var color = profile.Add<ColorAdjustments>();
+            color.saturation.Override(8f);
+            color.contrast.Override(6f);
+
+            var volumeGo = new GameObject("PostProcess");
+            var volume = volumeGo.AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.profile = profile;
         }
 
         void BuildGround()
