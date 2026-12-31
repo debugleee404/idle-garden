@@ -165,7 +165,15 @@ for _, base in ipairs(basesFolder:GetChildren()) do
 	local placed = base:FindFirstChild("PlacedDucks")
 	if placed then
 		placed.ChildAdded:Connect(function() updateCompletion(base) end)
-		placed.ChildRemoved:Connect(function() updateCompletion(base) end)
+		placed.ChildRemoved:Connect(function()
+			updateCompletion(base)
+			local man = base:FindFirstChild("ManualCraftStation")
+			local tt = man and man:FindFirstChild("TableTop")
+			local lbl = tt and tt:FindFirstChild("StatusGui") and tt.StatusGui:FindFirstChild("StatusLabel")
+			if lbl and not busyStations[man] then
+				lbl.Text = "수동 틀 · 눌러서 찍기"
+			end
+		end)
 	end
 
 	local manual = base:FindFirstChild("ManualCraftStation")
@@ -187,13 +195,27 @@ for _, base in ipairs(basesFolder:GetChildren()) do
 			local tableTop = auto:FindFirstChild("TableTop")
 			local statusLabel = tableTop and tableTop:FindFirstChild("StatusGui") and tableTop.StatusGui:FindFirstChild("StatusLabel")
 			while true do
+				if not findNextEmptySlot(base) then
+					if statusLabel and not busyStations[auto] then
+						statusLabel.Text = "자동 틀 · 성벽 가득 참 (대기)"
+					end
+					task.wait(1)
+					continue
+				end
+				local abortedFull = false
 				for remain = AUTO_CRAFT_SECONDS, 1, -1 do
+					if not findNextEmptySlot(base) then
+						abortedFull = true
+						break
+					end
 					if statusLabel and not busyStations[auto] then
 						statusLabel.Text = string.format("자동 틀 · %d초 후 완성", remain)
 					end
 					task.wait(1)
 				end
-				runCraftSequence(base, auto, nil)
+				if not abortedFull and findNextEmptySlot(base) then
+					runCraftSequence(base, auto, nil)
+				end
 			end
 		end)
 	end

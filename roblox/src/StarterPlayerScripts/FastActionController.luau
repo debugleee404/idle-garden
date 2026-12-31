@@ -491,12 +491,17 @@ attackBtn.MouseButton1Down:Connect(function() beginCharge("Center") end)
 attackBtn.MouseButton1Up:Connect(releaseThrow)
 slideBtn.MouseButton1Click:Connect(performSlide)
 
+-- Reliable Sprint: never swallowed by ShiftLock/UI gp, supports LeftShift & RightShift, and auto-recovers WalkSpeed!
 UserInputService.InputBegan:Connect(function(input, gp)
+	if input.KeyCode == Enum.KeyCode.LeftShift or input.KeyCode == Enum.KeyCode.RightShift then
+		if UserInputService:GetFocusedTextBox() == nil then
+			isSprinting = true
+			syncSpeedStats()
+		end
+		return
+	end
 	if gp or tutorialOpen then return end
-	if input.KeyCode == Enum.KeyCode.LeftShift then
-		isSprinting = true
-		syncSpeedStats()
-	elseif input.KeyCode == Enum.KeyCode.Q or input.KeyCode == Enum.KeyCode.LeftControl then
+	if input.KeyCode == Enum.KeyCode.Q or input.KeyCode == Enum.KeyCode.LeftControl then
 		performSlide()
 	elseif input.KeyCode == Enum.KeyCode.F then
 		beginCharge("Center")
@@ -506,13 +511,30 @@ UserInputService.InputBegan:Connect(function(input, gp)
 end)
 
 UserInputService.InputEnded:Connect(function(input)
-	if input.KeyCode == Enum.KeyCode.LeftShift then
-		isSprinting = false
+	if input.KeyCode == Enum.KeyCode.LeftShift or input.KeyCode == Enum.KeyCode.RightShift then
+		isSprinting = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.RightShift)
 		syncSpeedStats()
 	elseif input.KeyCode == Enum.KeyCode.F and isCharging and aimSource == "Center" then
 		releaseThrow()
 	elseif input.UserInputType == Enum.UserInputType.MouseButton1 and isCharging and aimSource == "Mouse" then
 		releaseThrow()
+	end
+end)
+
+-- Heartbeat safeguard: keeps Sprint key state & WalkSpeed in sync even after ShiftLock, respawn, or server speed boosts
+RunService.Heartbeat:Connect(function()
+	if isSliding then return end
+	local shiftHeld = (UserInputService:GetFocusedTextBox() == nil)
+		and (UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.RightShift))
+	if shiftHeld ~= isSprinting then
+		isSprinting = shiftHeld
+		syncSpeedStats()
+	elseif isSprinting then
+		local hum = getHumanoidAndRoot()
+		local targetWalk = preset().sprint
+		if hum and hum.WalkSpeed < targetWalk then
+			hum.WalkSpeed = targetWalk
+		end
 	end
 end)
 
