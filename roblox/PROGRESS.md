@@ -38,3 +38,4 @@
 * **2026-12-31**: 성 확장 & 내부 놀이터 구축 — 4개 나라 성 바닥(`74×66`)·영토 원(`116`)·전면 탑 확대 및 나라색 성곽 안뜰(`CastleInterior`) 조성, 눈 미끄럼틀(`IceSlideChute`)·눈 트램펄린(`BouncySnowPad`, `CastlePlaygroundSystem`)·따뜻한 랜턴·벤치 2개 배치 및 시각 검증 완료.
 * **2026-12-31**: 승리 기준 기간별 리더보드 구현 — `LeaderboardSystem`(KST 기준 일간·주간·월간·연간 `OrderedDataStore` 버킷 + `leaderstats.Wins` + 전쟁 종료 시 승리 진영 자동 `+1승` 집계 + 미게시 로컬 미리보기 폴백) 및 `LeaderboardHUD`(일간/주간/월간/연간 4탭 TOP 10 & 내 순위) Play 검증 완료.
 * **2026-12-31**: 성벽 밀폐 및 좌우 팀 전용 출입구 구축 — 4개 나라 성 전면 모서리 완전 밀폐 + 상단·선반 투명 탈출 방지 방벽(`PerimeterBarrier`, `CanQuery=false`) + 좌우 대칭 전용 출입구(`OO국 전용 출입구` 양면 간판, `TeamGateBarrier_L`/`R`) 및 `CastleGateSystem`(`PhysicsService` 충돌 그룹 기반 본인·팀원만 통과, 적군 차단 및 가장 가까운 출입구 자동 퇴출) 검증 완료.
+* **2026-12-31**: 지하 땅굴 통로 & 지상 타워 4동 추가 — 대각선 중원 감시 타워 4동(`SurfaceWatchtowers`, 나무 계단·엄폐 성가퀴·점프 런치 패드) + 지하 얼음 땅굴 십자 네트워크(`UndergroundTunnels`, 4방향 입출구 해치·중앙 눈 보급 크리스탈·이동속도 가속 패드) 및 `ArenaExtrasSystem` 구축·시각 검증 완료.
