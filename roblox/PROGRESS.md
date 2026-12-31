@@ -27,3 +27,4 @@
 * **2026-12-31**: `origin/main` 신규 문서(`ROBLOX-MONETIZATION.md`, `CASTLE-DECOR-IDEAS.md`) 병합 + 3단계 완료 — 물 뿌리기 얼음 강화(`IceReinforcementSystem`, Lv.0~3 시각 대비 및 24시간 녹음·펭귄국 보너스·반짝이 물 속성 지원) Play 검증 완료.
 * **2026-12-31**: B단계 완료 — 4개 본진에 수동 틀(1) + 자동 틀(1) 배치, 개방형 선반 구조로 본진 안에서 성벽 쌓이는 모습 실시간 가시화, 상단 성벽 완성도 바 HUD(`성벽 완성도 XX% (N/24)`) 구현 및 Play 검증 완료.
 * **2026-12-31**: 4단계/C단계 완료 — 고속 컨트롤(`FastActionController`) + 서버 권위 눈덩이 전투(`SnowballCombatSystem`, `Spherecast` 투사체·얼음 우선 파괴·물리 넘어짐·별 파티클·HIT 피드백·220스 stud 사거리 안티치트) 및 전쟁 시 `PrivacyWall.CanQuery=false` 버그 수정·검증 완료.
+* **2026-12-31**: UI 개선 — 우하단 원형 `공격`·`대시 Q` 버튼(스케일 애니메이션), 좌하단 `전쟁 시작` 토글 버튼, 접속 시 1회 표시 후 닫히는 `조작 안내` 오버레이 추가.

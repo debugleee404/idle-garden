@@ -129,3 +129,10 @@ setPhaseFn.Parent = script
 
 seedStarterDucks()
 setPhase("Prep")
+
+-- Allow players in Playtest to toggle Prep <-> War cleanly from HUD button
+local toggleRemote = ReplicatedStorage:WaitForChild("SnowDuckRemotes"):WaitForChild("TogglePhase")
+toggleRemote.OnServerEvent:Connect(function()
+	local nextP = if phaseVal.Value == "Prep" then "War" else "Prep"
+	setPhase(nextP)
+end)
