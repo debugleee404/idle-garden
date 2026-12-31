@@ -1,8 +1,5 @@
--- ServerScriptService.SnowballCombatSystem
--- Stage 4+ / Performance & Hit-Juice Upgrade:
--- - MAX_VALID_RANGE = 120 studs (blocks home-base sniping at 135-stud arena radius)
--- - Enhanced Hit FX: Expanding shockwave ring + 45 snow/ice shards + 32 golden stars + defender castle shelf shake
--- - Dual Scoreboard: Player Score + Nation Score (+5 IceCrack, +10 Knockdown)
+-- Weapon-Aware Server-Authoritative Snowball Combat System
+-- Supports: Snowball (default), GoldenGatling (0.10s rapid fire), GoldenSniper (155 range, flat trajectory, 2-layer ice pierce)
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,15 +15,51 @@ local hitRemote = remotes:WaitForChild("HitFeedback")
 local arena = Workspace:WaitForChild("SnowDuckArena")
 local basesFolder = arena:WaitForChild("FactionBases")
 
-local GRAVITY = Vector3.new(0, -58, 0)
-local MIN_SPEED = 78
-local MAX_SPEED = 132
-local MAX_VALID_RANGE = 120
-local THROW_COOLDOWN = 0.25
+local WEAPON_STATS = {
+	Snowball = {
+		cooldown = 0.25,
+		minSpeed = 78,
+		maxSpeed = 132,
+		gravity = Vector3.new(0, -58, 0),
+		maxRange = 120,
+		spread = 0,
+		iceDamage = 1,
+		ballSize = 1.15,
+		ballColor = Color3.fromRGB(252, 254, 255),
+		trailColor = Color3.fromRGB(255, 255, 255),
+		isGolden = false,
+	},
+	GoldenGatling = {
+		cooldown = 0.10,
+		minSpeed = 124,
+		maxSpeed = 152,
+		gravity = Vector3.new(0, -44, 0),
+		maxRange = 112,
+		spread = 0.035,
+		iceDamage = 1,
+		ballSize = 0.95,
+		ballColor = Color3.fromRGB(255, 218, 78),
+		trailColor = Color3.fromRGB(255, 210, 64),
+		isGolden = true,
+	},
+	GoldenSniper = {
+		cooldown = 0.65,
+		minSpeed = 225,
+		maxSpeed = 245,
+		gravity = Vector3.new(0, -14, 0),
+		maxRange = 155,
+		spread = 0,
+		iceDamage = 2,
+		ballSize = 1.25,
+		ballColor = Color3.fromRGB(255, 232, 118),
+		trailColor = Color3.fromRGB(132, 232, 255),
+		isGolden = true,
+	},
+}
 
 local lastThrowAt: { [Player]: number } = {}
 
-local function spawnImpactFX(pos: Vector3, isIce: boolean)
+local function spawnImpactFX(pos: Vector3, isIce: boolean, isGolden: boolean?)
 	local holder = Instance.new("Part")
 	holder.Name = "ImpactFX"
 	holder.Anchored = true
@@ -42,20 +75,20 @@ local function spawnImpactFX(pos: Vector3, isIce: boolean)
 	ring.Anchored = true
 	ring.CanCollide = false
 	ring.Material = Enum.Material.Neon
-	ring.Color = if isIce then Color3.fromRGB(130, 220, 255) else Color3.fromRGB(255, 244, 210)
-	ring.Transparency = 0.35
+	ring.Color = if isGolden then Color3.fromRGB(255, 216, 78) elseif isIce then Color3.fromRGB(130, 220, 255) else Color3.fromRGB(255, 244, 210)
+	ring.Transparency = 0.32
 	ring.Size = Vector3.new(1.5, 1.5, 1.5)
 	ring.Position = pos
 	ring.Parent = Workspace
 	TweenService:Create(ring, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-		Size = Vector3.new(9.5, 9.5, 9.5),
+		Size = if isGolden then Vector3.new(11.5, 11.5, 11.5) else Vector3.new(9.5, 9.5, 9.5),
 		Transparency = 1,
 	}):Play()
 	Debris:AddItem(ring, 0.35)
 
 	local burst = Instance.new("ParticleEmitter")
 	burst.Enabled = false
-	burst.Color = ColorSequence.new(if isIce then Color3.fromRGB(120, 215, 255) else Color3.fromRGB(255, 255, 255))
+	burst.Color = ColorSequence.new(if isGolden then Color3.fromRGB(255, 220, 96) elseif isIce then Color3.fromRGB(120, 215, 255) else Color3.fromRGB(255, 255, 255))
 	burst.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.72), NumberSequenceKeypoint.new(1, 0) })
 	burst.Lifetime = NumberRange.new(0.4, 0.8)
 	burst.Speed = NumberRange.new(14, 28)
@@ -74,7 +107,7 @@ local function spawnImpactFX(pos: Vector3, isIce: boolean)
 	stars.Speed = NumberRange.new(14, 28)
 	stars.SpreadAngle = Vector2.new(180, 180)
 	stars.Parent = holder
-	stars:Emit(32)
+	stars:Emit(if isGolden then 42 else 32)
 
 	Debris:AddItem(holder, 1.5)
 end
@@ -108,6 +141,7 @@ local function awardPoints(shooter: Player?, shooterFaction: string, points: num
 	end
 	if shooter then
 		shooter:SetAttribute("Score", (shooter:GetAttribute("Score") or 0) + points)
+		shooter:SetAttribute("Snowflakes", (shooter:GetAttribute("Snowflakes") or 0) + math.floor(points / 2))
 	end
 end
 
@@ -123,7 +157,7 @@ local function findHitDuck(part: BasePart): (Model?, Model?)
 	return nil, nil
 end
 
-local function handleDuckHit(shooter: Player?, shooterFaction: string, duck: Model, defenderBase: Model, hitPos: Vector3, hitDir: Vector3): string
+local function handleDuckHit(shooter: Player?, shooterFaction: string, duck: Model, defenderBase: Model, hitPos: Vector3, hitDir: Vector3, stats: any): string
 	local defenderFaction = tostring(defenderBase:GetAttribute("FactionId") or "")
 	if defenderFaction == shooterFaction then return "FriendlyIgnored" end
 
@@ -131,7 +165,7 @@ local function handleDuckHit(shooter: Player?, shooterFaction: string, duck: Mod
 
 	local iceLv = duck:GetAttribute("IceLevel") or 0
 	if iceLv > 0 then
-		local newLv = iceLv - 1
+		local newLv = math.max(0, iceLv - (stats.iceDamage or 1))
 		duck:SetAttribute("IceLevel", newLv)
 		if newLv <= 0 then
 			local shell = duck:FindFirstChild("IceShell")
@@ -146,10 +180,10 @@ local function handleDuckHit(shooter: Player?, shooterFaction: string, duck: Mod
 			local rim = duck:FindFirstChild("IceRimHighlight")
 			if rim and newLv < 3 then rim:Destroy() end
 		end
-		spawnImpactFX(hitPos, true)
-		awardPoints(shooter, shooterFaction, 5)
+		spawnImpactFX(hitPos, true, stats.isGolden)
+		awardPoints(shooter, shooterFaction, 5 * (stats.iceDamage or 1))
 		if shooter then
-			hitRemote:FireClient(shooter, hitPos, "IceCrack", 5)
+			hitRemote:FireClient(shooter, hitPos, "IceCrack", 5 * (stats.iceDamage or 1))
 			local qSys = game:GetService("ServerScriptService"):FindFirstChild("DailyQuestSystem")
 			if qSys and qSys:FindFirstChild("RecordAction") then qSys.RecordAction:Fire(shooter, "Hit") end
 		end
@@ -169,13 +203,13 @@ local function handleDuckHit(shooter: Player?, shooterFaction: string, duck: Mod
 		if p:IsA("BasePart") then
 			p.Anchored = false
 			p.CanCollide = true
-			p.AssemblyLinearVelocity = hitDir.Unit * 32 + Vector3.new(0, 16, 0)
+			p.AssemblyLinearVelocity = hitDir.Unit * 34 + Vector3.new(0, 16, 0)
 			p.AssemblyAngularVelocity = Vector3.new(math.random(-10, 10), math.random(-10, 10), math.random(-10, 10))
 		end
 	end
 	Debris:AddItem(duck, 2.2)
 
-	spawnImpactFX(hitPos, false)
+	spawnImpactFX(hitPos, false, stats.isGolden)
 	awardPoints(shooter, shooterFaction, 10)
 	if shooter then
 		hitRemote:FireClient(shooter, hitPos, "Knockdown", 10)
@@ -185,18 +219,27 @@ local function handleDuckHit(shooter: Player?, shooterFaction: string, duck: Mod
 	return "Knockdown"
 end
 
-local function launchSnowball(shooter: Player?, shooterFaction: string, origin: Vector3, direction: Vector3, chargeRatio: number): string
+local function launchSnowball(shooter: Player?, shooterFaction: string, origin: Vector3, direction: Vector3, chargeRatio: number, weaponId: string?): string
+	local stats = WEAPON_STATS[weaponId or "Snowball"] or WEAPON_STATS.Snowball
 	local dir = direction.Unit
-	local speed = MIN_SPEED + math.clamp(chargeRatio, 0, 1) * (MAX_SPEED - MIN_SPEED)
+	if stats.spread > 0 then
+		dir = (dir + Vector3.new(
+			(math.random() - 0.5) * stats.spread,
+			(math.random() - 0.5) * stats.spread,
+			(math.random() - 0.5) * stats.spread
+		)).Unit
+	end
+
+	local speed = stats.minSpeed + math.clamp(chargeRatio, 0, 1) * (stats.maxSpeed - stats.minSpeed)
 	local vel = dir * speed
 	local pos = origin
 
 	local ball = Instance.new("Part")
 	ball.Name = "SnowballProjectile"
 	ball.Shape = Enum.PartType.Ball
-	ball.Size = Vector3.new(1.15, 1.15, 1.15)
-	ball.Color = Color3.fromRGB(252, 254, 255)
-	ball.Material = Enum.Material.Snow
+	ball.Size = Vector3.new(stats.ballSize, stats.ballSize, stats.ballSize)
+	ball.Color = stats.ballColor
+	ball.Material = if stats.isGolden then Enum.Material.Neon else Enum.Material.Snow
 	ball.Anchored = true
 	ball.CanCollide = false
 	ball.Position = pos
@@ -206,9 +249,9 @@ local function launchSnowball(shooter: Player?, shooterFaction: string, origin: 
 	local a1 = Instance.new("Attachment"); a1.Position = Vector3.new(0, -0.4, 0); a1.Parent = ball
 	local trail = Instance.new("Trail")
 	trail.Attachment0 = a0; trail.Attachment1 = a1
-	trail.Lifetime = 0.25
-	trail.Color = ColorSequence.new(Color3.fromRGB(255, 255, 255))
-	trail.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(1, 1) })
+	trail.Lifetime = if stats.isGolden then 0.32 else 0.25
+	trail.Color = ColorSequence.new(stats.trailColor)
+	trail.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.12), NumberSequenceKeypoint.new(1, 1) })
 	trail.Parent = ball
 
 	local rayParams = RaycastParams.new()
@@ -224,11 +267,11 @@ local function launchSnowball(shooter: Player?, shooterFaction: string, origin: 
 	while elapsed < 3.5 do
 		local dt = RunService.Heartbeat:Wait()
 		elapsed += dt
-		vel += GRAVITY * dt
+		vel += stats.gravity * dt
 		local step = vel * dt
 		traveled += step.Magnitude
 
-		if traveled > MAX_VALID_RANGE then
+		if traveled > stats.maxRange then
 			resultTag = "OutOfRangeRejected"
 			break
 		end
@@ -238,9 +281,9 @@ local function launchSnowball(shooter: Player?, shooterFaction: string, origin: 
 			ball.Position = hit.Position
 			local duck, defenderBase = findHitDuck(hit.Instance)
 			if duck and defenderBase then
-				resultTag = handleDuckHit(shooter, shooterFaction, duck, defenderBase, hit.Position, vel)
+				resultTag = handleDuckHit(shooter, shooterFaction, duck, defenderBase, hit.Position, vel, stats)
 			else
-				spawnImpactFX(hit.Position, false)
+				spawnImpactFX(hit.Position, false, stats.isGolden)
 				resultTag = "TerrainHit"
 			end
 			break
@@ -258,8 +301,11 @@ throwRemote.OnServerEvent:Connect(function(player: Player, aimDir: Vector3, char
 	if typeof(aimDir) ~= "Vector3" or aimDir.Magnitude < 0.01 then return end
 	if typeof(chargeRatio) ~= "number" then chargeRatio = 0 end
 
+	local weaponId = tostring(player:GetAttribute("EquippedWeapon") or "Snowball")
+	local stats = WEAPON_STATS[weaponId] or WEAPON_STATS.Snowball
+
 	local now = os.clock()
-	if lastThrowAt[player] and (now - lastThrowAt[player]) < THROW_COOLDOWN then return end
+	if lastThrowAt[player] and (now - lastThrowAt[player]) < stats.cooldown then return end
 
 	local ammo = player:GetAttribute("SnowAmmo") or 0
 	if ammo <= 0 then return end
@@ -275,7 +321,7 @@ throwRemote.OnServerEvent:Connect(function(player: Player, aimDir: Vector3, char
 	local launchOrigin = hrp.Position + Vector3.new(0, 1.8, 0) + aimDir.Unit * 2.5
 
 	task.spawn(function()
-		launchSnowball(player, fId, launchOrigin, aimDir, chargeRatio)
+		launchSnowball(player, fId, launchOrigin, aimDir, chargeRatio, weaponId)
 	end)
 end)
 
@@ -283,13 +329,14 @@ Players.PlayerRemoving:Connect(function(p) lastThrowAt[p] = nil end)
 
 local testThrow = Instance.new("BindableFunction")
 testThrow.Name = "TestThrowAt"
-testThrow.OnInvoke = function(shooterFaction: string, origin: Vector3, targetPos: Vector3)
+testThrow.OnInvoke = function(shooterFaction: string, origin: Vector3, targetPos: Vector3, weaponId: string?)
+	local stats = WEAPON_STATS[weaponId or "Snowball"] or WEAPON_STATS.Snowball
 	local diff = targetPos - origin
 	local dist = diff.Magnitude
-	if dist > MAX_VALID_RANGE then return "OutOfRangeRejected" end
-	local speed = MAX_SPEED
+	if dist > stats.maxRange then return "OutOfRangeRejected" end
+	local speed = stats.maxSpeed
 	local flightTime = dist / speed
-	local aim = (diff - 0.5 * GRAVITY * flightTime * flightTime).Unit
-	return launchSnowball(nil, shooterFaction, origin, aim, 1.0)
+	local aim = (diff - 0.5 * stats.gravity * flightTime * flightTime).Unit
+	return launchSnowball(nil, shooterFaction, origin, aim, 1.0, weaponId)
 end
 testThrow.Parent = script
