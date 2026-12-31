@@ -29,4 +29,7 @@
 | 상시 `PointLight` 수 | `13개` | `20개` 이하 권장 | ✅ 양호 |
 | 상시 `Highlight` 수 | `0개` (Lv.3 얼음 한정 부착) | Roblox 상한 `31개` | ✅ 양호 |
 
-> 승인해 주시면 위 1·2번 항목을 일괄 수정하고 재점검하겠습니다.
+## 4. 수정 완료 & 재점검 결과 (✅ 통과)
+- **44px 미만 버튼 0건**: `EquipmentShopHUD`(`44px`), `First30sOnboardingUI`(`88×44px`), `RetentionPanelsHUD` 탭(`52px` 바 / `44px` 버튼) 전원 상향 완료.
+- **12px 미만 글자 0건**: `CastleCompletionHUD` · `EquipmentShopHUD` · `LeaderboardHUD` · `RetentionPanelsHUD` 전체 `12px` 이상으로 상향 및 재점검 확인 (`Fonts<12 count = 0`).
+- **명도 대비 강화**: 모달 보조 텍스트 `#6C7690 → #4A5573` 일괄 상향 완료.

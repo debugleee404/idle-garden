@@ -1,10 +1,11 @@
--- Global Localization Module (English default for worldwide Roblox auto-translation + Korean for ko-kr)
+-- Global Localization Module (EN default + KO for ko-* + JA for ja-*)
 local LocalizationService = game:GetService("LocalizationService")
 
 local Localization = {}
 
 local locale = string.lower(tostring(LocalizationService.RobloxLocaleId or "en-us"))
-Localization.Lang = if string.sub(locale, 1, 2) == "ko" then "ko" else "en"
+local prefix = string.sub(locale, 1, 2)
+Localization.Lang = if prefix == "ko" then "ko" elseif prefix == "ja" then "ja" else "en"
 
 local DICT = {
 	en = {
@@ -94,6 +95,50 @@ local DICT = {
 		ice = "얼음",
 		start_war = "전쟁 시작",
 		to_prep = "준비로 전환",
+	},
+	ja = {
+		sound_on = "サウンド: ON",
+		sound_off = "サウンド: OFF",
+		ranking = "勝利ランク",
+		tower_shop = "タワー店",
+		equip_shop = "バッグ・武器",
+		flag_shop = "旗強化",
+		quests_att = "クエスト・出席",
+		collection = "図鑑",
+		photo_mode = "写真モード",
+		exit_photo = "写真終了",
+		night_mode = "夜モード",
+		day_mode = "昼モード",
+		lb_title = "勝利リーダーボード",
+		lb_daily = "日間",
+		lb_weekly = "週間",
+		lb_monthly = "月間",
+		lb_yearly = "年間",
+		lb_utc_note = "グローバル UTC 00:00 自動リセット · リアルタイム",
+		lb_local_note = "ローカルプレビュー · 公開後に世界ランキング連動",
+		tower_title = "防衛タワー強化",
+		equip_title = "雪バッグ・黄金武器ショップ",
+		flag_title = "城の旗アップグレード",
+		ob_step1_t = "30秒ガイド · 1 / 3",
+		ob_step1_b = "まずは雪アヒルを3体作って城壁を並べよう！",
+		ob_step1_btn = "3体すぐ作成",
+		ob_step2_t = "30秒ガイド · 2 / 3",
+		ob_step2_b = "3つの質問に答えて自分の国を決めよう！",
+		ob_step2_btn = "国診断へ",
+		ob_step3_t = "30秒ガイド · 3 / 3",
+		ob_step3_b = "準備完了！最初の雪合戦に参加して+100雪の結晶を獲得！",
+		ob_step3_btn = "開戦 (+100)",
+		skip = "スキップ",
+		weapon_prefix = "武器: ",
+		w_snowball = "雪玉",
+		w_gatling = "黄金ガトリング",
+		w_sniper = "氷結スナイパー",
+		attack = "攻撃 F",
+		slide = "スライド Q",
+		craft = "作成 E",
+		ice = "氷強化",
+		start_war = "開戦",
+		to_prep = "準備へ",
 	},
 }
 
