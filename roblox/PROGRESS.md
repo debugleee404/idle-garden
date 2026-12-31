@@ -36,3 +36,4 @@
 * **2026-12-31**: 성벽·눈 배낭 업그레이드 및 황금 무기(기관총·저격총) 기획서(`roblox/docs/UPGRADE-AND-WEAPONS-PLAN.md`) 작성 및 커밋.
 * **2026-12-31**: 속도감 업그레이드 — 낮은 자세 눈 슬라이딩 모션(`Q`/`Ctrl`, 발밑 눈가루 스프레이·카메라 드롭·FOV 펀치) + `NORMAL` / `FAST` 속도 난이도 토글 구현 및 푸시.
 * **2026-12-31**: 성 확장 & 내부 놀이터 구축 — 4개 나라 성 바닥(`74×66`)·영토 원(`116`)·전면 탑 확대 및 나라색 성곽 안뜰(`CastleInterior`) 조성, 눈 미끄럼틀(`IceSlideChute`)·눈 트램펄린(`BouncySnowPad`, `CastlePlaygroundSystem`)·따뜻한 랜턴·벤치 2개 배치 및 시각 검증 완료.
+* **2026-12-31**: 승리 기준 기간별 리더보드 구현 — `LeaderboardSystem`(KST 기준 일간·주간·월간·연간 `OrderedDataStore` 버킷 + `leaderstats.Wins` + 전쟁 종료 시 승리 진영 자동 `+1승` 집계 + 미게시 로컬 미리보기 폴백) 및 `LeaderboardHUD`(일간/주간/월간/연간 4탭 TOP 10 & 내 순위) Play 검증 완료.

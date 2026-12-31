@@ -14,7 +14,7 @@ local basesFolder = arena:WaitForChild("FactionBases")
 local FACTION_ORDER = { "Duck", "Bear", "Cat", "Penguin" }
 local MAX_SNOW_AMMO = 10
 local PREP_SECONDS = 30
-local WAR_SECONDS = 90
+local WAR_SECONDS = 120
 
 local stateFolder = ReplicatedStorage:FindFirstChild("ArenaState") or Instance.new("Folder")
 stateFolder.Name = "ArenaState"
@@ -54,7 +54,44 @@ local function seedStarterDucks()
 	end
 end
 
+local function awardWarWinners()
+	local bestFaction = nil
+	local bestScore = -1
+	local nationScoresFolder = ReplicatedStorage:FindFirstChild("NationScores")
+	for _, fId in ipairs(FACTION_ORDER) do
+		local base = basesFolder:FindFirstChild("Base_" .. fId)
+		local placed = base and base:FindFirstChild("PlacedDucks")
+		local ducks = placed and #placed:GetChildren() or 0
+		local scoreVal = nationScoresFolder and nationScoresFolder:FindFirstChild(fId)
+		local combatPts = (scoreVal and scoreVal:IsA("IntValue")) and scoreVal.Value or 0
+		local total = ducks * 10 + combatPts
+		if total > bestScore then
+			bestScore = total
+			bestFaction = fId
+		end
+	end
+	if not bestFaction then return end
+	local lastWinner = stateFolder:FindFirstChild("LastWinner") or Instance.new("StringValue")
+	lastWinner.Name = "LastWinner"
+	lastWinner.Value = bestFaction
+	lastWinner.Parent = stateFolder
+
+	local lbSys = game:GetService("ServerScriptService"):FindFirstChild("LeaderboardSystem")
+	local recFn = lbSys and lbSys:FindFirstChild("RecordWin")
+	if recFn and recFn:IsA("BindableFunction") then
+		for _, player in ipairs(Players:GetPlayers()) do
+			if tostring(player:GetAttribute("FactionId")) == bestFaction then
+				pcall(function() recFn:Invoke(player, 1) end)
+			end
+		end
+	end
+end
+
 local function setPhase(newPhase: string)
+	local prevPhase = phaseVal.Value
+	if prevPhase == "War" and newPhase == "Prep" then
+		awardWarWinners()
+	end
 	phaseVal.Value = newPhase
 	local isWar = (newPhase == "War")
 	timeVal.Value = if isWar then WAR_SECONDS else PREP_SECONDS
@@ -153,3 +190,16 @@ end)
 
 seedStarterDucks()
 setPhase("Prep")
+
+-- Stage 6: Nation Selection Remote (from 3-question personality quiz)
+local selectNationRemote = ReplicatedStorage:WaitForChild("SnowDuckRemotes"):WaitForChild("SelectNation")
+local VALID_NATIONS = { Duck = true, Bear = true, Cat = true, Penguin = true }
+selectNationRemote.OnServerEvent:Connect(function(player: Player, nationId: string)
+	if not VALID_NATIONS[nationId] then return end
+	player:SetAttribute("FactionId", nationId)
+	local base = basesFolder:FindFirstChild("Base_" .. nationId)
+	local sp = base and base:FindFirstChild("Spawn_" .. nationId)
+	if sp and sp:IsA("BasePart") and player.Character and player.Character.PrimaryPart then
+		player.Character:PivotTo(sp.CFrame + Vector3.new(0, 3.5, 0))
+	end
+end)
