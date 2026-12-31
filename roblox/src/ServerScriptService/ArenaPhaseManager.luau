@@ -65,9 +65,11 @@ local function setPhase(newPhase: string)
 					burst:Emit(45)
 				end
 				wall.CanCollide = false
+				wall.CanQuery = false
 				wall.Transparency = 1
 			else
 				wall.CanCollide = true
+				wall.CanQuery = true
 				wall.Transparency = 0.08
 			end
 		end
