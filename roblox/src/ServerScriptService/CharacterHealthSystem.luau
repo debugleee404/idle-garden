@@ -1,4 +1,4 @@
--- Server-Authoritative Character HP (100 HP), Cozy Snow-Freeze KO (3s), and Courtyard/Bench/Hub Healing
+-- Server-Authoritative Character HP (100 HP), Cozy Snow-Freeze KO (3s), Home-Base-Only Healing, and +20 Score on KO
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -12,16 +12,37 @@ local juiceRemote = remotes:FindFirstChild("JuiceFeedback")
 
 local MAX_HP = 100
 local FREEZE_KO_SECONDS = 3.0
+local KO_SCORE_REWARD = 20
+local KO_SNOW_REWARD = 15
 
-local lastDamagedAt: { [Player]: number } = {}
 local overheadHideNonce: { [Player]: number } = {}
+
+local function ensureScoreStat(player: Player)
+	local ls = player:FindFirstChild("leaderstats")
+	if not ls then
+		ls = Instance.new("Folder")
+		ls.Name = "leaderstats"
+		ls.Parent = player
+	end
+	local koVal = ls:FindFirstChild("KO")
+	if not koVal then
+		koVal = Instance.new("IntValue")
+		koVal.Name = "KO"
+		koVal.Value = tonumber(player:GetAttribute("Kills")) or 0
+		koVal.Parent = ls
+	end
+	return koVal :: IntValue
+end
 
 local function initPlayerHP(player: Player)
 	player:SetAttribute("MaxHP", MAX_HP)
 	player:SetAttribute("HP", MAX_HP)
 	player:SetAttribute("IsFrozenKO", false)
 	player:SetAttribute("HealRate", 0)
-	lastDamagedAt[player] = 0
+	if player:GetAttribute("Kills") == nil then
+		player:SetAttribute("Kills", 0)
+	end
+	ensureScoreStat(player)
 end
 
 Players.PlayerAdded:Connect(function(player)
@@ -36,10 +57,7 @@ Players.PlayerAdded:Connect(function(player)
 		player:SetAttribute("IsFrozenKO", false)
 	end)
 end)
-Players.PlayerRemoving:Connect(function(p)
-	lastDamagedAt[p] = nil
-	overheadHideNonce[p] = nil
-end)
+Players.PlayerRemoving:Connect(function(p) overheadHideNonce[p] = nil end)
 for _, p in ipairs(Players:GetPlayers()) do initPlayerHP(p) end
 
 local function showOverheadHP(victim: Player, hp: number)
@@ -99,14 +117,18 @@ local function triggerFreezeKO(victim: Player, attacker: Player?, attackerFactio
 
 	local atkBase = basesFolder:FindFirstChild("Base_" .. attackerFaction)
 	if atkBase then
-		atkBase:SetAttribute("Score", (atkBase:GetAttribute("Score") or 0) + 15)
+		atkBase:SetAttribute("Score", (atkBase:GetAttribute("Score") or 0) + KO_SCORE_REWARD)
 	end
 	if attacker then
-		attacker:SetAttribute("Score", (attacker:GetAttribute("Score") or 0) + 15)
-		attacker:SetAttribute("Snowflakes", (attacker:GetAttribute("Snowflakes") or 0) + 10)
+		attacker:SetAttribute("Score", (attacker:GetAttribute("Score") or 0) + KO_SCORE_REWARD)
+		attacker:SetAttribute("Snowflakes", (attacker:GetAttribute("Snowflakes") or 0) + KO_SNOW_REWARD)
+		local newKills = (tonumber(attacker:GetAttribute("Kills")) or 0) + 1
+		attacker:SetAttribute("Kills", newKills)
+		ensureScoreStat(attacker).Value = newKills
+
 		local char = victim.Character
 		local hrp = char and char:FindFirstChild("HumanoidRootPart")
-		hitRemote:FireClient(attacker, if hrp and hrp:IsA("BasePart") then hrp.Position else Vector3.zero, "FreezeKO", 15)
+		hitRemote:FireClient(attacker, if hrp and hrp:IsA("BasePart") then hrp.Position else Vector3.zero, "FreezeKO", KO_SCORE_REWARD)
 	end
 
 	local char = victim.Character
@@ -179,7 +201,6 @@ applyDmgFn.OnInvoke = function(attacker: Player?, attackerFaction: string, victi
 	local curHP = tonumber(victim:GetAttribute("HP")) or MAX_HP
 	local newHP = math.max(0, curHP - math.max(1, math.floor(amount)))
 	victim:SetAttribute("HP", newHP)
-	lastDamagedAt[victim] = os.clock()
 
 	local char = victim.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
@@ -198,14 +219,10 @@ applyDmgFn.OnInvoke = function(attacker: Player?, attackerFaction: string, victi
 end
 applyDmgFn.Parent = script
 
+-- HOME-BASE-ONLY Healing Loop (Own Castle Courtyard +15/s, Own Castle Bench +25/s; NO field/underground regen!)
 task.spawn(function()
-	local extras = arena:FindFirstChild("ArenaPlaygroundExtras")
-	local tunnels = extras and extras:FindFirstChild("UndergroundTunnels")
-	local crystal = tunnels and tunnels:FindFirstChild("UndergroundRefillCrystal")
-
 	while true do
 		task.wait(0.5)
-		local now = os.clock()
 		for _, player in ipairs(Players:GetPlayers()) do
 			if player:GetAttribute("IsFrozenKO") == true then
 				player:SetAttribute("HealRate", 0)
@@ -222,20 +239,20 @@ task.spawn(function()
 			local hum = char and char:FindFirstChildOfClass("Humanoid")
 			if not (hrp and hrp:IsA("BasePart") and hum) then continue end
 
+			local fId = tostring(player:GetAttribute("FactionId") or "")
+			local base = basesFolder:FindFirstChild("Base_" .. fId)
+			local floor = base and base:FindFirstChild("BaseFloor")
 			local healPerSec = 0
-			if hum.SeatPart and hum.SeatPart.Name == "CozyBench" then
-				healPerSec = 25
-			else
-				local fId = tostring(player:GetAttribute("FactionId") or "")
-				local base = basesFolder:FindFirstChild("Base_" .. fId)
-				local interior = base and base:FindFirstChild("CastleInterior")
-				local lantern = interior and interior:FindFirstChild("WarmLanternOrb")
-				if lantern and lantern:IsA("BasePart") and (hrp.Position - lantern.Position).Magnitude <= 20 then
-					healPerSec = 15
-				elseif crystal and crystal:IsA("BasePart") and (hrp.Position - crystal.Position).Magnitude <= 12 then
-					healPerSec = 10
-				elseif (now - (lastDamagedAt[player] or 0)) >= 6.0 then
-					healPerSec = 6
+
+			if floor and floor:IsA("BasePart") then
+				local rel = floor.CFrame:PointToObjectSpace(hrp.Position)
+				local insideOwnHomeBase = (math.abs(rel.X) <= 36.5 and rel.Z >= -22.5 and rel.Z <= 32.5 and rel.Y >= -2 and rel.Y <= 24)
+				if insideOwnHomeBase then
+					if hum.SeatPart and hum.SeatPart.Name == "CozyBench" then
+						healPerSec = 25
+					else
+						healPerSec = 15
+					end
 				end
 			end
 
