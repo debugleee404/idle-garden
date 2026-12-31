@@ -1,7 +1,6 @@
 -- StarterPlayerScripts.CastleCompletionHUD
--- Top Status & Castle Wall Completion Bar HUD
--- Strictly follows docs/UI-GUIDELINE.md: White (#FFFFFF), Deep Navy (#1C2138), Single Accent (#5B7DB1),
--- Bold/Regular weights only, zero emoji, zero card stacks.
+-- Top Status, Live Phase Countdown & Castle Wall Completion Bar HUD
+-- Strictly follows docs/UI-GUIDELINE.md: White (#FFFFFF), Deep Navy (#1C2138), Single Accent (#5B7DB1).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -23,11 +22,6 @@ local FACTION_NAMES = {
 	Penguin = "펭귄국",
 }
 
-local PHASE_NAMES = {
-	Prep = "준비 중",
-	War = "전쟁 중",
-}
-
 local gui = Instance.new("ScreenGui")
 gui.Name = "CastleCompletionHUD"
 gui.ResetOnSpawn = false
@@ -38,7 +32,7 @@ local topStrip = Instance.new("Frame")
 topStrip.Name = "TopStrip"
 topStrip.AnchorPoint = Vector2.new(0.5, 0)
 topStrip.Position = UDim2.new(0.5, 0, 0, 16)
-topStrip.Size = UDim2.new(0, 620, 0, 56)
+topStrip.Size = UDim2.new(0, 660, 0, 56)
 topStrip.BackgroundColor3 = WHITE
 topStrip.BackgroundTransparency = 0.08
 topStrip.BorderSizePixel = 0
@@ -57,20 +51,20 @@ stripStroke.Parent = topStrip
 local nationLabel = Instance.new("TextLabel")
 nationLabel.Name = "NationLabel"
 nationLabel.Position = UDim2.new(0, 20, 0, 0)
-nationLabel.Size = UDim2.new(0, 150, 1, 0)
+nationLabel.Size = UDim2.new(0, 190, 1, 0)
 nationLabel.BackgroundTransparency = 1
 nationLabel.TextColor3 = NAVY
 nationLabel.Font = Enum.Font.GothamBold
-nationLabel.TextSize = 16
+nationLabel.TextSize = 15
 nationLabel.TextXAlignment = Enum.TextXAlignment.Left
-nationLabel.Text = "오리국 · 준비 중"
+nationLabel.Text = "오리국 · 준비 30초"
 nationLabel.Parent = topStrip
 
 local barContainer = Instance.new("Frame")
 barContainer.Name = "CompletionBarContainer"
 barContainer.AnchorPoint = Vector2.new(0.5, 0.5)
-barContainer.Position = UDim2.new(0.5, 10, 0.5, 0)
-barContainer.Size = UDim2.new(0, 270, 0, 38)
+barContainer.Position = UDim2.new(0.5, 16, 0.5, 0)
+barContainer.Size = UDim2.new(0, 260, 0, 38)
 barContainer.BackgroundTransparency = 1
 barContainer.Parent = topStrip
 
@@ -114,7 +108,7 @@ local snowLabel = Instance.new("TextLabel")
 snowLabel.Name = "SnowLabel"
 snowLabel.AnchorPoint = Vector2.new(1, 0)
 snowLabel.Position = UDim2.new(1, -20, 0, 0)
-snowLabel.Size = UDim2.new(0, 110, 1, 0)
+snowLabel.Size = UDim2.new(0, 105, 1, 0)
 snowLabel.BackgroundTransparency = 1
 snowLabel.TextColor3 = NAVY
 snowLabel.Font = Enum.Font.GothamBold
@@ -123,16 +117,50 @@ snowLabel.TextXAlignment = Enum.TextXAlignment.Right
 snowLabel.Text = "눈 10 / 10"
 snowLabel.Parent = topStrip
 
+local countdownBanner = Instance.new("TextLabel")
+countdownBanner.Name = "CountdownBanner"
+countdownBanner.AnchorPoint = Vector2.new(0.5, 0)
+countdownBanner.Position = UDim2.new(0.5, 0, 0, 88)
+countdownBanner.Size = UDim2.new(0, 320, 0, 44)
+countdownBanner.BackgroundTransparency = 1
+countdownBanner.TextColor3 = NAVY
+countdownBanner.TextStrokeColor3 = WHITE
+countdownBanner.TextStrokeTransparency = 0.05
+countdownBanner.Font = Enum.Font.GothamBold
+countdownBanner.TextSize = 24
+countdownBanner.TextTransparency = 1
+countdownBanner.Text = ""
+countdownBanner.Parent = gui
+
+local function pulseBanner(msg: string, useAccent: boolean)
+	countdownBanner.Text = msg
+	countdownBanner.TextColor3 = if useAccent then ACCENT else NAVY
+	countdownBanner.TextTransparency = 0
+	countdownBanner.Position = UDim2.new(0.5, 0, 0, 92)
+	TweenService:Create(countdownBanner, TweenInfo.new(0.85, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Position = UDim2.new(0.5, 0, 0, 82),
+		TextTransparency = 1,
+	}):Play()
+end
+
 local arena = Workspace:WaitForChild("SnowDuckArena")
 local basesFolder = arena:WaitForChild("FactionBases")
 local arenaState = ReplicatedStorage:WaitForChild("ArenaState")
 local phaseVal = arenaState:WaitForChild("Phase")
+local timeVal = arenaState:WaitForChild("TimeLeft")
+
+local function formatClock(sec: number): string
+	if sec >= 60 then
+		return string.format("%d:%02d", math.floor(sec / 60), sec % 60)
+	end
+	return string.format("%d초", sec)
+end
 
 local function refresh()
 	local fId = tostring(player:GetAttribute("FactionId") or "Duck")
 	local fName = FACTION_NAMES[fId] or fId
-	local phaseText = PHASE_NAMES[phaseVal.Value] or phaseVal.Value
-	nationLabel.Text = fName .. " · " .. phaseText
+	local phaseLabel = if phaseVal.Value == "Prep" then "준비" else "전쟁"
+	nationLabel.Text = string.format("%s · %s %s", fName, phaseLabel, formatClock(timeVal.Value))
 
 	local ammo = player:GetAttribute("SnowAmmo") or 10
 	local maxAmmo = player:GetAttribute("MaxSnowAmmo") or 10
@@ -151,7 +179,22 @@ local function refresh()
 	end
 end
 
-phaseVal.Changed:Connect(refresh)
+timeVal.Changed:Connect(function(sec)
+	refresh()
+	if phaseVal.Value == "Prep" and sec <= 5 and sec >= 1 then
+		pulseBanner(string.format("전쟁 시작 %d초 전", sec), false)
+	end
+end)
+
+phaseVal.Changed:Connect(function(newP)
+	refresh()
+	if newP == "War" then
+		pulseBanner("전쟁 시작!", true)
+	else
+		pulseBanner("준비 시간 시작", false)
+	end
+end)
+
 player:GetAttributeChangedSignal("FactionId"):Connect(refresh)
 player:GetAttributeChangedSignal("SnowAmmo"):Connect(refresh)
 

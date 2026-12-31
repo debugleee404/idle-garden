@@ -1,6 +1,6 @@
 -- ServerScriptService.ArenaPhaseManager
--- Stage A: 4-Faction Mini Arena Phase Manager
--- Handles Prep (PrivacyWall ON) -> War (PrivacyWall OFF, ducks revealed) + Home Base Snow Refill
+-- Stage A+: 4-Faction Mini Arena Phase Manager with Live Prep(30s) <-> War(90s) Countdown Loop
+-- Handles PrivacyWall (ON in Prep, OFF in War) + Home Base Snow Refill
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,6 +13,8 @@ local basesFolder = arena:WaitForChild("FactionBases")
 
 local FACTION_ORDER = { "Duck", "Bear", "Cat", "Penguin" }
 local MAX_SNOW_AMMO = 10
+local PREP_SECONDS = 30
+local WAR_SECONDS = 90
 
 local stateFolder = ReplicatedStorage:FindFirstChild("ArenaState") or Instance.new("Folder")
 stateFolder.Name = "ArenaState"
@@ -25,7 +27,7 @@ phaseVal.Parent = stateFolder
 
 local timeVal = stateFolder:FindFirstChild("TimeLeft") or Instance.new("IntValue")
 timeVal.Name = "TimeLeft"
-timeVal.Value = 30
+timeVal.Value = PREP_SECONDS
 timeVal.Parent = stateFolder
 
 local function seedStarterDucks()
@@ -55,6 +57,7 @@ end
 local function setPhase(newPhase: string)
 	phaseVal.Value = newPhase
 	local isWar = (newPhase == "War")
+	timeVal.Value = if isWar then WAR_SECONDS else PREP_SECONDS
 
 	for _, base in ipairs(basesFolder:GetChildren()) do
 		local wall = base:FindFirstChild("PrivacyWall")
@@ -110,10 +113,25 @@ task.spawn(function()
 			local base = basesFolder:FindFirstChild("Base_" .. tostring(fId))
 			local refillZone = base and base:FindFirstChild("SnowRefillZone")
 			if refillZone and refillZone:IsA("BasePart") then
-				local dist = (hrp.Position - refillZone.Position).Magnitude
-				if dist <= 10.5 then
+				if (hrp.Position - refillZone.Position).Magnitude <= 10.5 then
 					player:SetAttribute("SnowAmmo", math.min(maxAmmo, ammo + 2))
 				end
+			end
+		end
+	end
+end)
+
+-- Live 1-second match countdown loop (Prep 30s -> War 90s -> Prep 30s...)
+task.spawn(function()
+	while true do
+		task.wait(1)
+		if timeVal.Value > 1 then
+			timeVal.Value -= 1
+		else
+			if phaseVal.Value == "Prep" then
+				setPhase("War")
+			else
+				setPhase("Prep")
 			end
 		end
 	end
@@ -127,12 +145,11 @@ setPhaseFn.OnInvoke = function(phaseName: string)
 end
 setPhaseFn.Parent = script
 
-seedStarterDucks()
-setPhase("Prep")
-
--- Allow players in Playtest to toggle Prep <-> War cleanly from HUD button
 local toggleRemote = ReplicatedStorage:WaitForChild("SnowDuckRemotes"):WaitForChild("TogglePhase")
 toggleRemote.OnServerEvent:Connect(function()
 	local nextP = if phaseVal.Value == "Prep" then "War" else "Prep"
 	setPhase(nextP)
 end)
+
+seedStarterDucks()
+setPhase("Prep")
