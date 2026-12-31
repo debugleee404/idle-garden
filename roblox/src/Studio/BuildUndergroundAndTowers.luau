@@ -54,11 +54,8 @@ for _, tInfo in ipairs(TOWER_COORDS) do
 	makePart({ Name = "TowerDeckTrim", Size = Vector3.new(14.6, 0.7, 14.6), CFrame = baseCF * CFrame.new(0, 15.0, 0), Color = tInfo.color, Material = Enum.Material.SmoothPlastic }, model)
 
 	local parapets = {
-		{ size = Vector3.new(14, 3.2, 1.2), pos = Vector3.new(0, 17.8, -6.4) },
-		{ size = Vector3.new(1.2, 3.2, 14), pos = Vector3.new(-6.4, 17.8, 0) },
-		{ size = Vector3.new(1.2, 3.2, 14), pos = Vector3.new(6.4, 17.8, 0) },
-		{ size = Vector3.new(4.2, 3.2, 1.2), pos = Vector3.new(-4.9, 17.8, 6.4) },
-		{ size = Vector3.new(4.2, 3.2, 1.2), pos = Vector3.new(4.9, 17.8, 6.4) },
+		{ size = Vector3.new(1.2, 3.2, 7.6), pos = Vector3.new(-6.4, 17.8, 0) },
+		{ size = Vector3.new(1.2, 3.2, 7.6), pos = Vector3.new(6.4, 17.8, 0) },
 	}
 	for idx, pp in ipairs(parapets) do
 		makePart({ Name = "Parapet_" .. idx, Size = pp.size, CFrame = baseCF * CFrame.new(pp.pos), Color = SNOW_LIGHT, Material = Enum.Material.Snow }, model)
@@ -68,15 +65,21 @@ for _, tInfo in ipairs(TOWER_COORDS) do
 	makePart({ Name = "FlagPole", Size = Vector3.new(0.35, 7, 0.35), CFrame = baseCF * CFrame.new(-5.8, 22.8, -5.8), Color = WOOD, Material = Enum.Material.Wood }, model)
 	makePart({ Name = "TowerFlag", Size = Vector3.new(3.4, 1.8, 0.2), CFrame = baseCF * CFrame.new(-4.1, 25.0, -5.8), Color = tInfo.color, Material = Enum.Material.SmoothPlastic }, model)
 
-	for s = 1, 8 do
-		makePart({ Name = "TowerStep_" .. s, Size = Vector3.new(4.6, 0.8, 1.8), CFrame = baseCF * CFrame.new(0, s * 1.85 - 0.5, 14.5 - s * 1.05), Color = WOOD, Material = Enum.Material.Wood }, model)
+	-- Symmetric Left (+Z) and Right (-Z) staircases + smooth invisible ramp colliders
+	for _, dir in ipairs({ 1, -1 }) do
+		local tag = if dir == 1 then "L" else "R"
+		for s = 1, 8 do
+			makePart({ Name = "TowerStep_" .. tag .. "_" .. s, Size = Vector3.new(4.6, 0.85, 1.9), CFrame = baseCF * CFrame.new(0, s * 1.85 - 0.5, dir * (14.5 - s * 1.05)), Color = WOOD, Material = Enum.Material.Wood }, model)
+		end
+		local rampAngle = if dir == 1 then math.rad(60.5) else math.rad(-60.5)
+		makePart({ Name = "StairRamp_" .. tag, Size = Vector3.new(4.6, 0.4, 17.2), CFrame = baseCF * CFrame.new(0, 7.8, dir * 10.1) * CFrame.Angles(rampAngle, 0, 0), Transparency = 1, CanCollide = true, CanQuery = false }, model)
 	end
 
 	local launchPad = makePart({
 		Name = "TowerLaunchPad",
 		Shape = Enum.PartType.Cylinder,
 		Size = Vector3.new(0.7, 5.4, 5.4),
-		CFrame = baseCF * CFrame.new(7.8, 0.35, 3.5) * CFrame.Angles(0, 0, math.rad(90)),
+		CFrame = baseCF * CFrame.new(8.5, 0.35, 0) * CFrame.Angles(0, 0, math.rad(90)),
 		Color = ICE_BLUE,
 		Material = Enum.Material.Neon,
 	}, model)
