@@ -5,7 +5,7 @@
 
 | 단계 | 작업 내용 | 상태 | 비고 |
 |---|---|---|---|
-| **0** | Roblox 공식 Studio MCP 서버 연결 및 읽기 테스트 | 🟡 설정 완료 (Studio 활성화 대기) | `mcp_config.json`에 `roblox-studio` 등록 완료 (`%LOCALAPPDATA%\Roblox\mcp.bat`) |
+| **0** | Roblox 공식 Studio MCP 서버 연결 및 읽기 테스트 | ✅ 완료 | `Place1` 연결 확인 (`Baseplate`, `SpawnLocation`, `Terrain`, `Camera` 읽기 성공) |
 | **1** | 성 그리드 놓기 (4줄 × 6칸, 직접 걸어다니며 충돌 확인) | ⬜ 대기 | |
 | **2** | 캐릭터 제작 (틀 채우기 → 프레스 → 팝아웃, 10분/오프라인, 자동 배치) | ⬜ 대기 | |
 | **3** | 물 뿌리기 얼음 강화 (0~3단계, 하루 1단계 녹음, 반짝임) | ⬜ 대기 | |
@@ -17,3 +17,4 @@
 
 ## 변경 로그
 * **2026-12-31**: `roblox/main` 브랜치 생성, Antigravity 글로벌 MCP 설정(`roblox-studio`) 등록 완료.
+* **2026-12-31**: 0단계 완료 — Roblox Studio(`Place1`) MCP 실시간 연결 및 `Workspace` 읽기 테스트 성공.
