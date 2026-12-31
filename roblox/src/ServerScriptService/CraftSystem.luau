@@ -86,8 +86,9 @@ local function placeDuckOnSlot(slot: BasePart, moldId: string, nationId: string,
 
 	if animateArc then
 		snowBurst:Emit(32)
-		local startPos = startCF.Position + Vector3.new(0, 1.0, 0)
-		local endPos = targetCF.Position + Vector3.new(0, 1.0, 0)
+		local offsetY = duck:GetAttribute("BodyCenterOffsetY") or 1.5
+		local startPos = startCF.Position + Vector3.new(0, offsetY, 0)
+		local endPos = targetCF.Position + Vector3.new(0, offsetY, 0)
 		tweenNumber(0.85, function(alpha)
 			local pos = startPos:Lerp(endPos, alpha)
 			pos += Vector3.new(0, math.sin(alpha * math.pi) * 9.5, 0)
