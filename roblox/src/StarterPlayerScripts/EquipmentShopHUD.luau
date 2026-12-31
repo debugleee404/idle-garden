@@ -38,7 +38,8 @@ gui.Parent = playerGui
 
 local openBtn = Instance.new("TextButton")
 openBtn.Name = "EquipShopPill"
-openBtn.Position = UDim2.new(0, 16, 0, 408)
+openBtn.AnchorPoint = Vector2.new(1, 0)
+openBtn.Position = UDim2.new(1, -16, 0, 280)
 openBtn.Size = UDim2.new(0, 124, 0, 44)
 openBtn.BackgroundColor3 = NAVY
 openBtn.BackgroundTransparency = 0.16
@@ -53,7 +54,8 @@ local obs = Instance.new("UIStroke"); obs.Color = GOLD; obs.Transparency = 0.3; 
 
 local weaponBadge = Instance.new("TextLabel")
 weaponBadge.Name = "WeaponBadge"
-weaponBadge.Position = UDim2.new(0, 16, 0, 458)
+weaponBadge.AnchorPoint = Vector2.new(1, 0)
+weaponBadge.Position = UDim2.new(1, -16, 0, 330)
 weaponBadge.Size = UDim2.new(0, 124, 0, 26)
 weaponBadge.BackgroundColor3 = NAVY
 weaponBadge.BackgroundTransparency = 0.28

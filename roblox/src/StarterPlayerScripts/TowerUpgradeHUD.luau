@@ -30,7 +30,8 @@ gui.Parent = playerGui
 
 local openBtn = Instance.new("TextButton")
 openBtn.Name = "TowerShopPill"
-openBtn.Position = UDim2.new(0, 16, 0, 356)
+openBtn.AnchorPoint = Vector2.new(1, 0)
+openBtn.Position = UDim2.new(1, -16, 0, 228)
 openBtn.Size = UDim2.new(0, 124, 0, 44)
 openBtn.BackgroundColor3 = NAVY
 openBtn.BackgroundTransparency = 0.16

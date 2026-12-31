@@ -42,7 +42,8 @@ gui.Parent = playerGui
 -- Left-Side Pill Button (cleanly below RetentionPanelsHUD UtilityPills)
 local openBtn = Instance.new("TextButton")
 openBtn.Name = "LeaderboardPill"
-openBtn.Position = UDim2.new(0, 16, 0, 304)
+openBtn.AnchorPoint = Vector2.new(1, 0)
+openBtn.Position = UDim2.new(1, -16, 0, 176)
 openBtn.Size = UDim2.new(0, 124, 0, 44)
 openBtn.BackgroundColor3 = NAVY
 openBtn.BackgroundTransparency = 0.16
