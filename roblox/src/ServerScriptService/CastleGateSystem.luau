@@ -1,5 +1,5 @@
--- Castle Perimeter & Team-Only Gate Access System
--- Uses PhysicsService CollisionGroups so ONLY the owner & teammates can pass through their nation's TeamGateBarrier.
+-- Castle Perimeter & Team-Only Left/Right Gate Access System
+-- Uses PhysicsService CollisionGroups so ONLY the owner & teammates can pass through their nation's Left & Right TeamGateBarriers.
 -- Also prevents enemy intruders from glitching inside another nation's courtyard.
 
 local PhysicsService = game:GetService("PhysicsService")
@@ -32,11 +32,14 @@ local arena = Workspace:WaitForChild("SnowDuckArena")
 local basesFolder = arena:WaitForChild("FactionBases")
 for _, base in ipairs(basesFolder:GetChildren()) do
 	local interior = base:FindFirstChild("CastleInterior")
-	local barrier = interior and interior:FindFirstChild("TeamGateBarrier")
-	if barrier and barrier:IsA("BasePart") then
-		local fId = tostring(barrier:GetAttribute("FactionId") or "")
-		if fId ~= "" then
-			barrier.CollisionGroup = "Gate_" .. fId
+	if interior then
+		for _, child in ipairs(interior:GetChildren()) do
+			if child:IsA("BasePart") and string.sub(child.Name, 1, 15) == "TeamGateBarrier" then
+				local fId = tostring(child:GetAttribute("FactionId") or "")
+				if fId ~= "" then
+					child.CollisionGroup = "Gate_" .. fId
+				end
+			end
 		end
 	end
 end
@@ -78,7 +81,7 @@ for _, p in ipairs(Players:GetPlayers()) do
 	hookPlayer(p)
 end
 
--- Intruder safety net: push any enemy player who glitches inside another nation's courtyard right outside its gate
+-- Intruder safety net: push any enemy player who glitches inside another nation's courtyard out the nearest gate
 task.spawn(function()
 	while true do
 		task.wait(0.5)
@@ -96,7 +99,8 @@ task.spawn(function()
 				if floor and floor:IsA("BasePart") then
 					local rel = floor.CFrame:PointToObjectSpace(hrp.Position)
 					if math.abs(rel.X) < 35.0 and rel.Z > -20.5 and rel.Z < 30.5 and rel.Y >= -2 and rel.Y < 42 then
-						local ejectCF = floor.CFrame * CFrame.new(44, 3.5, -9)
+						local exitX = if rel.X >= 0 then 44 else -44
+						local ejectCF = floor.CFrame * CFrame.new(exitX, 3.5, -9)
 						char:PivotTo(ejectCF)
 					end
 				end

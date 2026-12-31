@@ -37,4 +37,4 @@
 * **2026-12-31**: 속도감 업그레이드 — 낮은 자세 눈 슬라이딩 모션(`Q`/`Ctrl`, 발밑 눈가루 스프레이·카메라 드롭·FOV 펀치) + `NORMAL` / `FAST` 속도 난이도 토글 구현 및 푸시.
 * **2026-12-31**: 성 확장 & 내부 놀이터 구축 — 4개 나라 성 바닥(`74×66`)·영토 원(`116`)·전면 탑 확대 및 나라색 성곽 안뜰(`CastleInterior`) 조성, 눈 미끄럼틀(`IceSlideChute`)·눈 트램펄린(`BouncySnowPad`, `CastlePlaygroundSystem`)·따뜻한 랜턴·벤치 2개 배치 및 시각 검증 완료.
 * **2026-12-31**: 승리 기준 기간별 리더보드 구현 — `LeaderboardSystem`(KST 기준 일간·주간·월간·연간 `OrderedDataStore` 버킷 + `leaderstats.Wins` + 전쟁 종료 시 승리 진영 자동 `+1승` 집계 + 미게시 로컬 미리보기 폴백) 및 `LeaderboardHUD`(일간/주간/월간/연간 4탭 TOP 10 & 내 순위) Play 검증 완료.
-* **2026-12-31**: 성벽 밀폐 및 팀 전용 출입구 구축 — 4개 나라 성 전면 모서리 완전 밀폐 + 상단·선반 투명 탈출 방지 방벽(`PerimeterBarrier`, `CanQuery=false`로 눈덩이 투사체 통과 유지) + 나라별 전용 출입구(`OO국 전용 출입구`, `TeamGateBarrier`) 및 `CastleGateSystem`(`PhysicsService` 충돌 그룹 기반 본인·팀원만 통과, 적군 차단 및 침입 자동 퇴출) Play 검증 완료.
+* **2026-12-31**: 성벽 밀폐 및 좌우 팀 전용 출입구 구축 — 4개 나라 성 전면 모서리 완전 밀폐 + 상단·선반 투명 탈출 방지 방벽(`PerimeterBarrier`, `CanQuery=false`) + 좌우 대칭 전용 출입구(`OO국 전용 출입구` 양면 간판, `TeamGateBarrier_L`/`R`) 및 `CastleGateSystem`(`PhysicsService` 충돌 그룹 기반 본인·팀원만 통과, 적군 차단 및 가장 가까운 출입구 자동 퇴출) 검증 완료.
